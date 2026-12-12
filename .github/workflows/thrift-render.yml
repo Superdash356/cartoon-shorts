@@ -5,6 +5,7 @@ name: Render thrift reel
 # Runs automatically when a job.json is pushed, or by hand: Actions -> Render thrift reel -> Run.
 on:
   push:
+    branches: [main]
     paths: ["thrift-jobs/*/job.json"]
   workflow_dispatch:
     inputs:

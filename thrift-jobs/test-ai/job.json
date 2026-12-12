@@ -18,5 +18,6 @@
  ],
  "spec": "spec.json",
  "out": "test-ai.mp4",
- "caption": "caption.txt"
+ "caption": "caption.txt",
+ "note": "AI test clips, force-added; real footage uses Drive links"
 }

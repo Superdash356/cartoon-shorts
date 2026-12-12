@@ -1,0 +1,129 @@
+{
+ "schema": "sfw-reel/1",
+ "generated_at": "2026-12-10T15:20:00.000Z",
+ "source": {
+  "pipeline": "marketing test: appraisal written by Claude from the item photo (not the app pipeline)",
+  "model": "claude",
+  "app_version": "1.0.1",
+  "tone": "crisp"
+ },
+ "currency": "USD",
+ "photo": "jade.jpg",
+ "photos": [
+  "jade.jpg"
+ ],
+ "platform": {
+  "id": "ebay",
+  "name": "eBay",
+  "feePct": 13.6,
+  "feeFixed": 0.4,
+  "titleLimit": 80,
+  "bestFor": "Electronics, parts, collectibles",
+  "hashtags": false
+ },
+ "ui": {
+  "status_time": "4:09",
+  "battery": 0.64
+ },
+ "timing": {
+  "scan": 3.6,
+  "result": 8.0,
+  "studio": 2.4,
+  "listing": 3.2,
+  "listed": 2.0,
+  "transition": 0.4
+ },
+ "studio_copy": {
+  "kicker": "Studio photo",
+  "button": "Save photo"
+ },
+ "item": {
+  "id": "jade01",
+  "createdAt": "2026-12-10T15:20:00.000Z",
+  "updatedAt": "2026-12-10T15:20:00.000Z",
+  "imageUri": "jade.jpg",
+  "currency": "USD",
+  "name": "Fire-King Jadeite Mixing Bowl",
+  "brand": "Anchor Hocking Fire-King",
+  "category": "Vintage Kitchenware",
+  "identifiers": "Jadeite milk glass, splash-proof style",
+  "grade": "B",
+  "gradeNotes": "Even jadeite colour, light utensil marks inside, no chips found.",
+  "quickSale": 28,
+  "fairLow": 45,
+  "fairHigh": 85,
+  "topPrice": 120,
+  "demand": "hot",
+  "daysToSell": 5,
+  "platforms": [
+   {
+    "platform": "ebay",
+    "reason": "Jadeite collectors search Fire-King by piece and size daily."
+   },
+   {
+    "platform": "etsy",
+    "reason": "Retro kitchen buyers pay more for clean jadeite."
+   },
+   {
+    "platform": "facebook",
+    "reason": "Local pickup saves shipping on heavy glass."
+   }
+  ],
+  "pricingTips": [
+   "Photograph the base to show any signature, label or polished pontil",
+   "Shoot it against a window so the colour layers glow",
+   "Mention the weight and height in the title area of the description"
+  ],
+  "keywords": [
+   "Fire-King jadeite",
+   "Jadeite mixing bowl",
+   "Vintage milk glass",
+   "Anchor Hocking",
+   "Retro kitchen",
+   "Mid century kitchen"
+  ],
+  "status": "to_list"
+ },
+ "listing": {
+  "platform": "ebay",
+  "title": "Vintage Fire-King Jadeite Mixing Bowl Anchor Hocking Green Milk Glass Retro",
+  "description": "Heavy mid-century Murano sommerso art glass vase in a smooth teardrop shape.\n\nDetails:\n- Teal glass cased over a warm amber core, inside thick clear glass.\n- No visible chips, cracks or scratches.\n- Glows beautifully in window light.\n- Height and weight: [add measurements].\n\nCarefully double boxed for shipping.",
+  "tags": [
+   "Fire-King",
+   "Jadeite",
+   "Milk glass",
+   "Anchor Hocking",
+   "Mixing bowl",
+   "Vintage kitchen"
+  ],
+  "specifics": [
+   {
+    "label": "Brand",
+    "value": "Fire-King"
+   },
+   {
+    "label": "Type",
+    "value": "Mixing bowl"
+   },
+   {
+    "label": "Color",
+    "value": "Jadeite green"
+   },
+   {
+    "label": "Material",
+    "value": "Milk glass"
+   },
+   {
+    "label": "Era",
+    "value": "1940s\u20131970s"
+   }
+  ],
+  "price": 74.99,
+  "photoTips": [
+   "Base with pontil mark",
+   "Side view against a window",
+   "Close-up of colour layers"
+  ],
+  "createdAt": "2026-12-10T15:20:05.000Z"
+ }
+}

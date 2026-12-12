@@ -1,0 +1,22 @@
+{
+ "clips": {},
+ "screens": [
+  {
+   "data": "jade.json",
+   "which": [
+    "scan",
+    "result"
+   ]
+  },
+  {
+   "data": "vase.json",
+   "which": [
+    "result",
+    "studio"
+   ]
+  }
+ ],
+ "spec": "spec.json",
+ "out": "test-ai.mp4",
+ "caption": "caption.txt"
+}

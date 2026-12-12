@@ -85,7 +85,7 @@ Expressive tags for Cloud TTS use square brackets: [gasp] [laughing] [whispering
    `python3 $SK/scripts/library.py $W/library.json reserve <reel_id> <clip_id> t0 t1 ...`
    Reserve the source range each segment reads: start → start + dur×speed.
 2. Write `spec.json` in the reel folder (see references/spec_example.json):
-   - segments: `clip` {src,start,dur,speed,zoom} | `screen` {src png/mp4, dur, start, banner:true, push:0.03}
+   - segments: `clip` {src,start,dur,speed,zoom,mask:[[x,y,w,h]] blurs burned-in text} | `screen` {src png/mp4, dur, start, banner:true, push:0.03}
    - texts: hook {style "box", y 0.14, t0 0, t1 ~3.5} and CTA {style "red", y 0.80, text
      "Used Scan For Worth to scan (link in bio)", from the best item to the end}
    - voice [{file, t, caption:false}], ambience_db -16, voice_db 3, optional captions [[text,t0,t1]]
@@ -109,7 +109,7 @@ Clips uploaded straight into the chat render faster in the workspace (step 6). U
 when asked or when footage already lives on Drive.
 
 ## 7. QA (always)
-Pull stills at every segment midpoint (`ffmpeg -ss T -i reel.mp4 -frames:v 1`), tile them, and look:
+`python3 $SK/scripts/qa_strip.py reel.mp4 qa.jpg t1 t2 ...` (one still per segment midpoint), Read it, and look:
 screens flat and readable, banner and red box placed, hook readable, no repeated footage, no faces.
 Check that each spoken price lands on its result screen and that the total runs 9–26s. Fix and re-render.
 
@@ -122,6 +122,10 @@ Check that each spoken price lands on its result screen and that the total runs 
 - Reply: one line per reel (format · hook · length) and footage left in the library.
 
 ## Gotchas
+- Footage that is a posted reel (burned-in text, music): mute it (ambience_db -60), skip text-only
+  parts, mask text that runs through the whole clip and put a wide label box over the mask. Crop item
+  photos below the text. Ask the filmer for raw files next time.
+- Mid-reel text boxes go on footage only. On app screens they collide with the GET banner.
 - render.mjs: always `--workers 1` (2 workers hang); screens.py already does this.
 - Use the system Chrome (CHROME_PATH). Playwright's browser CDN is blocked.
 - Clips without an audio stream: compose.py expects audio; add one with

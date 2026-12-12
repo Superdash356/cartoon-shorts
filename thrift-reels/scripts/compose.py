@@ -205,15 +205,24 @@ def segment(seg, base, out, i):
              "-map", "[v]", "-map", "1:a", *enc])
         return
     if seg["type"] == "clip":
+        vchain = f"[0:v]{vf}[v]"
+        if seg.get("mask"):  # blur burned-in text: list of [x,y,w,h] in 1080x1920 output pixels
+            parts, cur = [], "b0"
+            vchain = f"[0:v]{vf}[b0]"
+            for k, (mx, my, mw, mh) in enumerate(seg["mask"]):
+                vchain += (f";[{cur}]split[k{k}][c{k}];[c{k}]crop={mw}:{mh}:{mx}:{my},boxblur=28:5,"
+                           f"eq=brightness=-0.03[m{k}];[k{k}][m{k}]overlay={mx}:{my}[b{k+1}]")
+                cur = f"b{k+1}"
+            vchain += f";[{cur}]null[v]"
         has_a = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
                                 "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip()
         if not has_a:
             run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(seg.get("start", 0)), "-t", str(dur * speed), "-i", src,
-                 *silent, "-filter_complex", f"[0:v]{vf}[v]", "-map", "[v]", "-map", "1:a", *enc])
+                 *silent, "-filter_complex", vchain, "-map", "[v]", "-map", "1:a", *enc])
             return
         run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(seg.get("start", 0)), "-t", str(dur * speed), "-i", src,
              "-f", "lavfi", "-t", str(dur), "-i", "anullsrc=r=48000:cl=stereo",
-             "-filter_complex", f"[0:v]{vf}[v];[0:a]aresample=48000,aformat=channel_layouts=stereo,apad[a0];[1:a][a0]amix=2:duration=first:normalize=0[a]",
+             "-filter_complex", vchain + ";[0:a]aresample=48000,aformat=channel_layouts=stereo,apad[a0];[1:a][a0]amix=2:duration=first:normalize=0[a]",
              "-map", "[v]", "-map", "[a]", "-t", str(dur), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
              "-c:a", "aac", "-ar", "48000", out])
     elif seg["type"] == "app":  # blurred, darkened clip behind a transparent app overlay

@@ -1,0 +1,13 @@
+{
+ "clips": {
+  "reach1": "https://drive.google.com/file/d/REPLACE_WITH_FILE_ID/view?usp=sharing",
+  "hold1": "https://drive.google.com/file/d/REPLACE_WITH_FILE_ID/view?usp=sharing"
+ },
+ "screens": [
+  {"data": "bowl.json", "which": ["scan", "result"]},
+  {"data": "vase.json", "which": ["result", "studio", "listing"]}
+ ],
+ "spec": "spec.json",
+ "out": "reel.mp4",
+ "caption": "caption.txt"
+}

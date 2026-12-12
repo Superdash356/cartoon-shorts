@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""Assemble a faceless reel from a JSON spec.
+
+Video: background clips (AI footage, upscaled to 1080x1920 with phone-style grain),
+app-screen overlays rendered by render.mjs (transparent .webm) on a blurred clip,
+FoodGauge-style white hook boxes and word-chunk captions.
+Audio: each clip's own ambience (quiet) + voiceover lines placed at their times.
+
+usage: python3 compose.py spec.json out.mp4
+"""
+import json, os, subprocess, sys, tempfile, wave
+
+from PIL import Image, ImageDraw, ImageFont
+
+W, H, FPS = 1080, 1920, 30
+HERE = os.path.dirname(os.path.abspath(__file__))
+SKILL = os.path.dirname(HERE)
+FONTS = os.path.join(SKILL, "kit", "templates", "fonts")
+BOLD = os.path.join(FONTS, "Inter_700Bold.ttf")
+
+EMOJI_DIR = os.path.join(SKILL, "kit", "templates", "emoji")
+
+
+def is_emoji(ch):
+    o = ord(ch)
+    return o >= 0x2190 and (o >= 0x1F000 or 0x2600 <= o <= 0x27BF or 0x2190 <= o <= 0x2BFF)
+
+
+def runs(text):
+    """Split text into (is_emoji, str) runs; variation selectors stick to their emoji."""
+    out = []
+    for ch in text:
+        if ord(ch) in (0xFE0F, 0x200D) and out and out[-1][0]:
+            out[-1] = (True, out[-1][1] + ch)
+            continue
+        e = is_emoji(ch)
+        if out and out[-1][0] == e and not e:
+            out[-1] = (e, out[-1][1] + ch)
+        else:
+            out.append((e, ch))
+    return out
+
+
+def emoji_img(seq, size):
+    cps = [f"{ord(c):x}" for c in seq]
+    for name in ("-".join(cps), "-".join(c for c in cps if c != "fe0f"), cps[0]):
+        f = os.path.join(EMOJI_DIR, name + ".png")
+        if os.path.exists(f):
+            return Image.open(f).convert("RGBA").resize((size, size), Image.LANCZOS)
+    return None
+
+
+def measure(draw, text, font):
+    size = font.size
+    w = 0
+    for e, r in runs(text):
+        w += int(size * 1.08) if e else draw.textlength(r, font=font)
+    return w
+
+
+def draw_rich(img, draw, xy, text, font, **kw):
+    x, y = xy
+    size = font.size
+    for e, r in runs(text):
+        if e:
+            em = emoji_img(r, size)
+            if em is not None:
+                img.alpha_composite(em, (int(x + size * 0.04), int(y + size * 0.12)))
+            x += int(size * 1.08)
+        else:
+            draw.text((x, y), r, font=font, **kw)
+            x += draw.textlength(r, font=font)
+
+
+def run(cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode:
+        sys.stderr.write(r.stderr[-3000:])
+        raise SystemExit(f"command failed: {' '.join(cmd[:6])} ...")
+    return r
+
+
+def wav_len(path):
+    with wave.open(path) as w:
+        return w.getnframes() / w.getframerate()
+
+
+def wrap(draw, text, font, max_w):
+    lines, cur = [], ""
+    for word in text.split():
+        trial = (cur + " " + word).strip()
+        if measure(draw, trial, font) <= max_w or not cur:
+            cur = trial
+        else:
+            lines.append(cur)
+            cur = word
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def text_png(path, text, style, y_frac):
+    """Full-frame transparent PNG with one text element."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    if style in ("box", "red"):  # Instagram-native rounded box (white/black, or red/white CTA)
+        font = ImageFont.truetype(BOLD, 62)
+        lines = wrap(d, text, font, W - 260)
+        lh, pad_x, pad_y = 78, 34, 22
+        widths = [measure(d, l, font) for l in lines]
+        y = int(H * y_frac)
+        for i, (l, lw) in enumerate(zip(lines, widths)):
+            x0 = (W - lw) / 2 - pad_x
+            y0 = y + i * lh - pad_y // 2
+            d.rounded_rectangle([x0, y0, x0 + lw + 2 * pad_x, y0 + lh + 4], radius=18,
+                                fill=(255, 255, 255, 255) if style == "box" else (232, 33, 39, 255))
+        for i, (l, lw) in enumerate(zip(lines, widths)):
+            draw_rich(img, d, ((W - lw) / 2, y + i * lh), l, font,
+                      fill=(0, 0, 0, 255) if style == "box" else (255, 255, 255, 255))
+    else:  # caption: white bold with black outline
+        font = ImageFont.truetype(BOLD, 74)
+        lines = wrap(d, text, font, W - 200)
+        lh = 92
+        y = int(H * y_frac)
+        for i, l in enumerate(lines):
+            lw = measure(d, l, font)
+            draw_rich(img, d, ((W - lw) / 2, y + i * lh), l, font, fill=(255, 255, 255, 255),
+                      stroke_width=7, stroke_fill=(0, 0, 0, 255))
+    img.save(path, compress_level=1)
+
+
+def caption_chunks(text, t0, dur, words_per=3):
+    words = text.split()
+    chunks = [" ".join(words[i:i + words_per]) for i in range(0, len(words), words_per)]
+    total = sum(len(c) + 1 for c in chunks)
+    out, t = [], t0
+    for c in chunks:
+        d = dur * (len(c) + 1) / total
+        out.append((c, t, t + d))
+        t += d
+    return out
+
+
+GRADE = ("scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,"
+         "unsharp=5:5:0.5,noise=alls=4:allf=t,setsar=1,fps=30,format=yuv420p")
+
+
+def segment(seg, base, out, i):
+    dur = seg["dur"]
+    src = os.path.join(base, seg["src"])
+    zoom = seg.get("zoom", 1.0)
+    vf = GRADE if zoom == 1.0 else GRADE.replace("crop=1080:1920", f"scale=iw*{zoom}:-2,crop=1080:1920")
+    speed = seg.get("speed", 1.0)
+    if speed != 1.0:
+        vf = f"setpts=PTS/{speed}," + vf
+    silent = ["-f", "lavfi", "-t", str(dur), "-i", "anullsrc=r=48000:cl=stereo"]
+    enc = ["-t", str(dur), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+           "-c:a", "aac", "-ar", "48000", out]
+    if seg["type"] == "screen":  # flat full-frame app screen: held PNG or opaque render, optional banner
+        sv = "scale=1080:1920,setsar=1,fps=30,format=rgba"
+        if src.endswith(".png"):
+            vin = ["-loop", "1", "-t", str(dur), "-i", src]
+            if seg.get("push"):  # tiny slow push-in so held stills don't feel frozen
+                sv = (f"scale=1080:1920,zoompan=z='1+{seg['push']}*on/({dur}*30)':x='iw/2-iw/zoom/2':"
+                      f"y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30,setsar=1,format=rgba")
+        else:
+            vin = ["-ss", str(seg.get("start", 0)), "-t", str(dur), "-i", src]
+        fc = f"[0:v]{sv}[s]"
+        extra = []
+        if seg.get("banner"):
+            extra = ["-i", os.environ.get("SFW_BANNER", os.path.join(SKILL, "brand", "appstore_banner.png"))]
+            fc += f";[s][2:v]overlay=(W-w)/2:{seg.get('banner_y', 64)}[s2]"
+            last = "s2"
+        else:
+            last = "s"
+        fc += f";[{last}]format=yuv420p[v]"
+        run(["ffmpeg", "-y", "-loglevel", "error", *vin, *silent, *extra, "-filter_complex", fc,
+             "-map", "[v]", "-map", "1:a", *enc])
+        return
+    if seg["type"] == "clip":
+        has_a = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
+                                "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip()
+        if not has_a:
+            run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(seg.get("start", 0)), "-t", str(dur * speed), "-i", src,
+                 *silent, "-filter_complex", f"[0:v]{vf}[v]", "-map", "[v]", "-map", "1:a", *enc])
+            return
+        run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(seg.get("start", 0)), "-t", str(dur * speed), "-i", src,
+             "-f", "lavfi", "-t", str(dur), "-i", "anullsrc=r=48000:cl=stereo",
+             "-filter_complex", f"[0:v]{vf}[v];[0:a]aresample=48000,aformat=channel_layouts=stereo,apad[a0];[1:a][a0]amix=2:duration=first:normalize=0[a]",
+             "-map", "[v]", "-map", "[a]", "-t", str(dur), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+             "-c:a", "aac", "-ar", "48000", out])
+    elif seg["type"] == "app":  # blurred, darkened clip behind a transparent app overlay
+        ov = os.path.join(base, seg["overlay"])
+        bg = (f"[0:v]{GRADE},boxblur=18:2,eq=brightness=-0.12[bg];"
+              f"[1:v]format=rgba,scale={seg.get('ov_scale', 1080)}:-2[ov];"
+              f"[bg][ov]overlay=(W-w)/2:(H-h)/2+{seg.get('ov_y', 0)}:shortest=0[v]")
+        run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-ss", str(seg.get("start", 0)), "-t", str(dur), "-i", src,
+             "-c:v", "libvpx-vp9", "-ss", str(seg.get("ov_start", 0)), "-t", str(dur), "-i", ov,
+             "-f", "lavfi", "-t", str(dur), "-i", "anullsrc=r=48000:cl=stereo",
+             "-filter_complex", bg + ";[0:a]aresample=48000,aformat=channel_layouts=stereo,apad[a0];[2:a][a0]amix=2:duration=first:normalize=0[a]",
+             "-map", "[v]", "-map", "[a]", "-t", str(dur), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+             "-c:a", "aac", "-ar", "48000", out])
+    else:
+        raise SystemExit(f"unknown segment type {seg['type']}")
+
+
+def main(spec_path, out_path):
+    spec = json.load(open(spec_path))
+    base = os.path.dirname(os.path.abspath(spec_path))
+    tmp = tempfile.mkdtemp(prefix="reel_")
+
+    # 1. segments -> concat
+    parts = []
+    for i, seg in enumerate(spec["segments"]):
+        p = os.path.join(tmp, f"seg{i:02d}.mp4")
+        segment(seg, base, p, i)
+        parts.append(p)
+    lst = os.path.join(tmp, "list.txt")
+    open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
+    track = os.path.join(tmp, "track.mp4")
+    run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", track])
+    total = sum(s["dur"] for s in spec["segments"])
+
+    # 2. text overlays: hook boxes + captions from voice lines
+    overlays = []
+    for j, t in enumerate(spec.get("texts", [])):
+        p = os.path.join(tmp, f"txt{j:02d}.png")
+        text_png(p, t["text"], t.get("style", "box"), t.get("y", 0.16))
+        overlays.append((p, t["t0"], t["t1"]))
+    voice = []
+    for k, v in enumerate(spec.get("voice", [])):
+        f = os.path.join(base, v["file"])
+        d = wav_len(f)
+        voice.append((f, v["t"], d))
+        if v.get("caption", True):
+            for c, a, b in caption_chunks(v["text"], v["t"], d):
+                p = os.path.join(tmp, f"cap{k:02d}_{len(overlays):03d}.png")
+                text_png(p, c, "caption", spec.get("caption_y", 0.70))
+                overlays.append((p, a, b))
+
+    for k, (c, a, b) in enumerate(spec.get("captions", [])):
+        p = os.path.join(tmp, f"capm{k:03d}.png")
+        text_png(p, c, "caption", spec.get("caption_y", 0.70))
+        overlays.append((p, a, b))
+
+    inputs = ["-i", track]
+    for p, _, _ in overlays:
+        inputs += ["-i", p]
+    for f, _, _ in voice:
+        inputs += ["-i", f]
+
+    fc, last = [], "0:v"
+    for n, (_, a, b) in enumerate(overlays, start=1):
+        fc.append(f"[{last}][{n}:v]overlay=0:0:enable='between(t,{a:.3f},{b:.3f})'[v{n}]")
+        last = f"v{n}"
+    amb = spec.get("ambience_db", -14)
+    fc.append(f"[0:a]volume={amb}dB[amb]")
+    mix = ["[amb]"]
+    off = 1 + len(overlays)
+    for m, (_, t, _) in enumerate(voice):
+        ms = int(t * 1000)
+        fc.append(f"[{off + m}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms},volume={spec.get('voice_db', 2)}dB[vo{m}]")
+        mix.append(f"[vo{m}]")
+    fc.append(f"{''.join(mix)}amix={len(mix)}:duration=first:normalize=0,alimiter=limit=0.95[aout]")
+
+    run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", ";".join(fc),
+         "-map", f"[{last}]", "-map", "[aout]", "-t", f"{total:.3f}",
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-maxrate", "9M", "-bufsize", "18M", "-pix_fmt", "yuv420p",
+         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out_path])
+    print(f"✓ {out_path} ({total:.1f}s, {len(overlays)} text overlays, {len(voice)} voice lines)")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])

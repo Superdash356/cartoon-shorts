@@ -1,0 +1,71 @@
+name: Render thrift reel
+
+# Renders a Scan For Worth thrift reel from a job folder (thrift-jobs/<job>/) with the
+# thrift-reels skill scripts, then publishes the mp4 as a release (opens on a phone).
+# Runs automatically when a job.json is pushed, or by hand: Actions -> Render thrift reel -> Run.
+on:
+  push:
+    paths: ["thrift-jobs/*/job.json"]
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Folder under thrift-jobs/ (blank = every job without a release yet)"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: thrift-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Tools
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+          pip install -q opencv-python-headless pillow numpy
+          export SFW_KIT_WORK=$HOME/thrift-kit
+          bash thrift-reels/scripts/setup.sh
+          echo "SFW_KIT=$HOME/thrift-kit" >> $GITHUB_ENV
+          # ubuntu runners ship Google Chrome; fall back to Playwright's Chromium if missing
+          if [ -x /usr/bin/google-chrome ]; then echo "CHROME_PATH=/usr/bin/google-chrome" >> $GITHUB_ENV
+          else (cd $HOME/thrift-kit && npx playwright install --with-deps chromium >/dev/null)
+               echo "CHROME_PATH=$(ls -d $HOME/.cache/ms-playwright/chromium-*/chrome-linux*/chrome | head -1)" >> $GITHUB_ENV; fi
+      - name: Pick jobs
+        id: pick
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if [ -n "${{ inputs.job }}" ]; then JOBS="${{ inputs.job }}"
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            JOBS=$(git diff --name-only HEAD~1 HEAD -- 'thrift-jobs/*/job.json' | cut -d/ -f2 | sort -u | tr '\n' ' ')
+          else
+            JOBS=""; for d in thrift-jobs/*/; do j=$(basename $d); gh release view "thrift-$j" >/dev/null 2>&1 || JOBS="$JOBS $j"; done
+          fi
+          echo "jobs=$JOBS" >> $GITHUB_OUTPUT; echo "Jobs: $JOBS"
+      - name: Render and publish
+        env:
+          GH_TOKEN: "${{ github.token }}"
+          TELEGRAM_BOT_TOKEN: "${{ secrets.TELEGRAM_BOT_TOKEN }}"
+          TELEGRAM_CHAT_ID: "${{ secrets.TELEGRAM_CHAT_ID }}"
+        run: |
+          for j in ${{ steps.pick.outputs.jobs }}; do
+            D="thrift-jobs/$j"
+            python3 thrift-reels/scripts/run_job.py "$D"
+            OUT=$(python3 -c "import json;print(json.load(open('$D/job.json')).get('out','reel.mp4'))")
+            CAP="$D/$(python3 -c "import json;print(json.load(open('$D/job.json')).get('caption','caption.txt'))")"
+            NOTES=$( [ -f "$CAP" ] && cat "$CAP" || echo "Thrift reel $j" )
+            gh release delete "thrift-$j" -y --cleanup-tag >/dev/null 2>&1 || true
+            gh release create "thrift-$j" "$D/$OUT" -t "Thrift reel: $j" -n "$NOTES"
+            if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+              curl -s -F chat_id="$TELEGRAM_CHAT_ID" -F video=@"$D/$OUT" --form-string caption="$NOTES" \
+                "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendVideo" >/dev/null && echo "sent to Telegram"
+            fi
+          done

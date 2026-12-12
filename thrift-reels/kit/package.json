@@ -1,0 +1,19 @@
+{
+  "name": "scanforworth-reel-kit",
+  "private": true,
+  "type": "module",
+  "description": "HTML replicas of ScanForWorth screens + real-output generator + frame-accurate renderer for vertical reels.",
+  "scripts": {
+    "real": "node lib/get_real_result.mjs",
+    "render": "node render.mjs",
+    "serve": "node render.mjs --serve",
+    "previews": "node tools/make_previews.mjs",
+    "icons": "node tools/extract_icons.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "playwright": "^1.49.0",
+    "typescript": "~5.9.0"
+  }
+}

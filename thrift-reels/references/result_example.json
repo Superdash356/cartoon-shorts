@@ -1,0 +1,136 @@
+{
+ "schema": "sfw-reel/1",
+ "generated_at": "2026-12-10T15:20:00.000Z",
+ "source": {
+  "pipeline": "marketing test: appraisal written by Claude from the item photo (not the app pipeline)",
+  "model": "claude",
+  "app_version": "1.0.1",
+  "tone": "crisp"
+ },
+ "currency": "USD",
+ "photo": "vase.jpg",
+ "photos": [
+  "vase.jpg"
+ ],
+ "studio_photo": "studio.jpg",
+ "platform": {
+  "id": "ebay",
+  "name": "eBay",
+  "feePct": 13.6,
+  "feeFixed": 0.4,
+  "titleLimit": 80,
+  "bestFor": "Electronics, parts, collectibles",
+  "hashtags": false
+ },
+ "ui": {
+  "status_time": "4:17",
+  "battery": 0.64
+ },
+ "timing": {
+  "scan": 3.6,
+  "result": 8.0,
+  "studio": 2.4,
+  "listing": 3.2,
+  "listed": 2.0,
+  "transition": 0.4
+ },
+ "studio_copy": {
+  "kicker": "Studio photo",
+  "button": "Save photo"
+ },
+ "item": {
+  "id": "vase01mur",
+  "createdAt": "2026-12-10T15:20:00.000Z",
+  "updatedAt": "2026-12-10T15:20:00.000Z",
+  "imageUri": "vase.jpg",
+  "currency": "USD",
+  "name": "Mid-Century Murano Sommerso Teardrop Vase",
+  "brand": "Murano (Seguso style)",
+  "category": "Art Glass",
+  "identifiers": "Sommerso technique, teal over amber core",
+  "grade": "A",
+  "gradeNotes": "Heavy cased glass, no visible chips or cracks, clear bright colour layers.",
+  "quickSale": 85,
+  "fairLow": 140,
+  "fairHigh": 260,
+  "topPrice": 380,
+  "demand": "steady",
+  "daysToSell": 9,
+  "platforms": [
+   {
+    "platform": "ebay",
+    "reason": "Large art glass collector base searching Murano sommerso by colour and shape."
+   },
+   {
+    "platform": "etsy",
+    "reason": "Mid-century decor buyers pay a premium for statement glass."
+   },
+   {
+    "platform": "facebook",
+    "reason": "Local pickup avoids the risk of shipping heavy glass."
+   }
+  ],
+  "pricingTips": [
+   "Photograph the base to show any signature, label or polished pontil",
+   "Shoot it against a window so the colour layers glow",
+   "Mention the weight and height in the title area of the description"
+  ],
+  "keywords": [
+   "Murano sommerso vase",
+   "Mid century art glass",
+   "Italian glass vase",
+   "Teal amber glass",
+   "Seguso style",
+   "Vintage Murano"
+  ],
+  "status": "to_list"
+ },
+ "listing": {
+  "platform": "ebay",
+  "title": "Vintage Murano Sommerso Art Glass Teardrop Vase Teal Amber Mid Century Italy",
+  "description": "Heavy mid-century Murano sommerso art glass vase in a smooth teardrop shape.\n\nDetails:\n- Teal glass cased over a warm amber core, inside thick clear glass.\n- No visible chips, cracks or scratches.\n- Glows beautifully in window light.\n- Height and weight: [add measurements].\n\nCarefully double boxed for shipping.",
+  "tags": [
+   "Murano",
+   "Sommerso",
+   "Art glass",
+   "Mid century",
+   "Italian glass",
+   "Teal",
+   "Amber",
+   "Vintage vase"
+  ],
+  "specifics": [
+   {
+    "label": "Brand",
+    "value": "Murano"
+   },
+   {
+    "label": "Type",
+    "value": "Vase"
+   },
+   {
+    "label": "Technique",
+    "value": "Sommerso"
+   },
+   {
+    "label": "Color",
+    "value": "Teal, Amber"
+   },
+   {
+    "label": "Era",
+    "value": "Mid-Century (1950s\u20131970s)"
+   },
+   {
+    "label": "Country",
+    "value": "Italy"
+   }
+  ],
+  "price": 219.99,
+  "photoTips": [
+   "Base with pontil mark",
+   "Side view against a window",
+   "Close-up of colour layers"
+  ],
+  "createdAt": "2026-12-10T15:20:05.000Z"
+ }
+}

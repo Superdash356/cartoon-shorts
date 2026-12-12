@@ -1,0 +1,41 @@
+name: Thrift voice (Mia)
+
+# Generates Mia's voiceover on the server with Google Cloud Text-to-Speech (Gemini-TTS, voice Leda)
+# from thrift-jobs/<job>/voice.json and commits vo/full.wav + vo/pauses.json back to the job.
+# Needs repo secret GOOGLE_TTS_KEY (Cloud API key restricted to Cloud Text-to-Speech API).
+on:
+  push:
+    branches: [main]
+    paths: ["thrift-jobs/*/voice.json"]
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Folder under thrift-jobs/"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: thrift-voice
+  cancel-in-progress: false
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+      - name: Synthesize
+        env: { GOOGLE_TTS_KEY: "${{ secrets.GOOGLE_TTS_KEY }}" }
+        run: |
+          if [ -n "${{ inputs.job }}" ]; then JOBS="${{ inputs.job }}"
+          else JOBS=$(git diff --name-only HEAD~1 HEAD -- 'thrift-jobs/*/voice.json' | cut -d/ -f2 | sort -u); fi
+          for j in $JOBS; do python3 thrift-reels/scripts/tts.py "thrift-jobs/$j/voice.json" "thrift-jobs/$j/vo"; done
+          echo "JOBS=$JOBS" >> $GITHUB_ENV
+      - name: Commit voice
+        run: |
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          for j in $JOBS; do git add "thrift-jobs/$j/vo"; done
+          git commit -m "Mia voice for $JOBS" && for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push && break; sleep 5; done

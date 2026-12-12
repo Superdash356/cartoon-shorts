@@ -141,6 +141,26 @@ def caption_chunks(text, t0, dur, words_per=3):
     return out
 
 
+# result.png areas at 1080x1920: the big value number, and the quick/fair/top price row
+COVER_BOXES = [{"box": [80, 928, 720, 118], "text": "$???"},
+               {"box": [80, 1288, 920, 62], "text": "?            ?            ?", "size": 0.75}]
+
+
+def cover_png(spec):
+    """Transparent full frame hiding prices. spec: true (default boxes) or a list of {box:[x,y,w,h], text}."""
+    boxes = COVER_BOXES if spec is True else spec
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for b in boxes:
+        x, y, w, h = b["box"]
+        d.rounded_rectangle([x, y, x + w, y + h], radius=22, fill=(24, 27, 24, 255))
+        font = ImageFont.truetype(os.path.join(FONTS, "JetBrainsMono_700Bold.ttf"), int(h * b.get("size", 0.66)))
+        d.text((x + 20, y + h / 2), b.get("text", "$???"), font=font, fill=(212, 255, 58, 255), anchor="lm")
+    p = tempfile.mktemp(suffix=".png")
+    img.save(p, compress_level=1)
+    return p
+
+
 GRADE = ("scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,"
          "unsharp=5:5:0.5,noise=alls=4:allf=t,setsar=1,fps=30,format=yuv420p")
 
@@ -173,6 +193,13 @@ def segment(seg, base, out, i):
             last = "s2"
         else:
             last = "s"
+        if seg.get("cover"):  # hide the value ("$???") until reveal_at seconds into the segment
+            cov = cover_png(seg["cover"])
+            extra += ["-loop", "1", "-t", str(dur), "-i", cov]
+            n = 2 + (1 if seg.get("banner") else 0)
+            ra = seg.get("reveal_at", dur + 1)
+            fc += f";[{last}][{n}:v]overlay=0:0:enable='lt(t,{ra})'[s3]"
+            last = "s3"
         fc += f";[{last}]format=yuv420p[v]"
         run(["ffmpeg", "-y", "-loglevel", "error", *vin, *silent, *extra, "-filter_complex", fc,
              "-map", "[v]", "-map", "1:a", *enc])
@@ -249,7 +276,7 @@ def main(spec_path, out_path):
     for f, _, _ in voice:
         inputs += ["-i", f]
 
-    fc, last = [], "0:v"
+    fc, last = ["[0:v]null[v0]"], "v0"
     for n, (_, a, b) in enumerate(overlays, start=1):
         fc.append(f"[{last}][{n}:v]overlay=0:0:enable='between(t,{a:.3f},{b:.3f})'[v{n}]")
         last = f"v{n}"

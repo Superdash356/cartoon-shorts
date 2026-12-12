@@ -1,11 +1,85 @@
-{"segments":[
- {"type":"clip","src":"clips/hook.mp4","start":0.2,"dur":3.5,"speed":1.1},
- {"type":"clip","src":"clips/jade.mp4","start":0.3,"dur":1.4,"speed":1.15},
- {"type":"screen","src":"screens/scan_jade.mp4","dur":1.0,"start":0.2,"banner":true},
- {"type":"screen","src":"screens/res_jade.png","dur":2.5,"banner":true,"push":0.03},
- {"type":"clip","src":"clips/closeup.mp4","start":0.4,"dur":1.4,"speed":1.15},
- {"type":"screen","src":"screens/res_vase.png","dur":2.5,"banner":true},
- {"type":"screen","src":"screens/studio_vase.png","dur":1.5,"banner":true}],
- "texts":[{"text":"what is THIS doing at Goodwill?? 😳","t0":0,"t1":3.5,"y":0.14},
-  {"text":"Used Scan For Worth to scan (link in bio)","t0":8.4,"t1":13.8,"y":0.80,"style":"red"}],
- "ambience_db":-16}
+{
+ "segments": [
+  {
+   "type": "clip",
+   "src": "clips/reach1.mp4",
+   "start": 0.2,
+   "dur": 2.8,
+   "speed": 1.1
+  },
+  {
+   "type": "clip",
+   "src": "clips/hold1.mp4",
+   "start": 0.3,
+   "dur": 1.4,
+   "speed": 1.15,
+   "zoom": 1.08
+  },
+  {
+   "type": "screen",
+   "src": "screens/scan_bowl.mp4",
+   "dur": 1.0,
+   "start": 0.2,
+   "banner": true
+  },
+  {
+   "type": "screen",
+   "src": "screens/res_bowl.png",
+   "dur": 1.8,
+   "banner": true,
+   "cover": true
+  },
+  {
+   "type": "clip",
+   "src": "clips/hold2.mp4",
+   "start": 0.4,
+   "dur": 1.4,
+   "speed": 1.15
+  },
+  {
+   "type": "screen",
+   "src": "screens/scan_vase.mp4",
+   "dur": 1.0,
+   "start": 0.2,
+   "banner": true
+  },
+  {
+   "type": "screen",
+   "src": "screens/res_vase.png",
+   "dur": 3.2,
+   "banner": true,
+   "cover": true,
+   "reveal_at": 1.0
+  }
+ ],
+ "texts": [
+  {
+   "text": "one of these Goodwill finds is worth $200+ \ud83d\udc40",
+   "t0": 0,
+   "t1": 3.0,
+   "y": 0.14
+  },
+  {
+   "text": "guess? \ud83d\udc47",
+   "t0": 3.0,
+   "t1": 4.4,
+   "y": 0.14
+  },
+  {
+   "text": "Used Scan For Worth to scan (link in bio)",
+   "t0": 8.6,
+   "t1": 12.6,
+   "y": 0.8,
+   "style": "red"
+  }
+ ],
+ "voice": [
+  {
+   "file": "vo/full.wav",
+   "t": 0,
+   "caption": false
+  }
+ ],
+ "ambience_db": -16,
+ "voice_db": 3
+}

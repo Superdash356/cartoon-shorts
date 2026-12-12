@@ -10,7 +10,7 @@ Real footage (a friend's thrift-store clips, hands only) → funnel reels that s
 on Instagram persona **@miafinds.it** (Mia Collins, labelled AI creator, US audience).
 
 When the user calls this skill with clips, start immediately. Don't ask what to do.
-Read `references/formats.md` before planning and `references/voice.md` before the voice step.
+Read `references/formats.md` (curiosity + retention rules) before planning and `references/voice.md` before the voice step.
 
 ## 0. Setup (each new workspace)
 ```bash
@@ -62,17 +62,23 @@ footage segments, app screens, platform, script draft. **Wait for approval** whe
   Claude writes the appraisal. Keep values realistic for US sold prices (WebSearch comps when unsure).
   Use the filmer's tag price. Duds get demand "slow", grade C/D and low values. Set `ui.status_time`
   to a plausible time, `listing.platform` + top `platform` to the chosen platform, `photo` to the jpg.
-- Studio format only: needs `studio_photo` (item on seamless white). Make it from the photo with an image
-  tool the session has (e.g. Flow/Nano Banana "same item on seamless white studio backdrop, keep exact
-  shape and colour"). If none is available, pick another format.
+- Do NOT use the studio-photo screen (owner's decision).
 - Render screens (flat, full-screen):
-  `python3 $SK/scripts/screens.py <item>.json <reel_dir> scan result [studio] [listing] [listed]`
+  `python3 $SK/scripts/screens.py <item>.json <reel_dir> scan result [listing] [listed]`
+- Hide prices for curiosity: screen segments of a result can take `"cover": true` (+ `"reveal_at"`).
 - Real app icon for the GET banner: if `E:\Claude Content Studio\assets\brand\icon.png` exists, stage it and run
   `python3 $SK/scripts/make_banner.py icon.png $W/banner.png; export SFW_BANNER=$W/banner.png`.
 
-## 5. Voice
-Follow references/voice.md (AI Studio, Leda, Mia style) using the built-in browser. The user must click Save
-on the download. Measure pauses with silencedetect and time the edit to them.
+## 5. Voice (server first, no PC needed)
+Write the script (references/voice.md rules) into `voice.json` {"text": ..., "style": optional}.
+1. **GitHub (default, phone-only):** put voice.json in `thrift-jobs/<reel_id>/` on main. The workflow
+   "Thrift voice (Mia)" runs scripts/tts.py with repo secret GOOGLE_TTS_KEY (Cloud Text-to-Speech,
+   Gemini-TTS, voice Leda, billed to the user's Cloud credits) and commits `vo/full.wav` + `vo/pauses.json`.
+   Pull it (wait ~1 min, `git pull`) and time the edit to `pauses.json`.
+2. Workspace: `GOOGLE_TTS_KEY=... python3 $SK/scripts/tts.py voice.json vo/` when texttospeech.googleapis.com
+   is reachable. The key comes from the user or ~/.secrets, never from a file in the repo.
+3. Fallback: AI Studio in the built-in browser (references/voice.md). The user clicks Save.
+Expressive tags for Cloud TTS use square brackets: [gasp] [laughing] [whispering] [short pause].
 
 ## 6. Build + render
 1. Reserve footage (fails on any reuse):

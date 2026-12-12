@@ -3,6 +3,10 @@
 Persona: Mia Collins (@miafinds.it), AI creator persona, US Gen Z thrifter. Faceless.
 
 ## Engine
+Default: server-side Cloud Text-to-Speech (scripts/tts.py, GitHub workflow 'Thrift voice (Mia)').
+The AI Studio browser steps below are the fallback.
+
+### Fallback: AI Studio
 Google AI Studio → Generate speech (aistudio.google.com/generate-speech), model Gemini 3.8 Flash TTS,
 free with the user's Google login (account heropubgpro@gmail.com). Voice **Leda** (Youthful, Higher pitch).
 Kokoro/other local TTS was rejected as flat. Do not use paid Voice Design.
@@ -26,7 +30,8 @@ Style text:
 ## Script rules
 - 2.2–2.6 spoken words per second of reel. Write numbers as words ("two hundred and sixty dollars").
 - Never say the app name. Say "the app" or nothing.
-- One reaction tag per item at most. Short sentences, fragments ok ("Two bucks. Leave it.").
+- Build the open loop: hook question → tease ("wait for the last one") → reveal at the end; last line loops into the hook.
+- One reaction tag per item at most ([gasp] [laughing] [whispering] for Cloud TTS; <gasp> <laugh> in AI Studio). Short sentences, fragments ok ("Two bucks. Leave it.").
 - Values spoken must match the result screen on screen at that moment.
 - After download: `ffmpeg -i vo/full.wav -af silencedetect=n=-35dB:d=0.18 -f null -` → use the
   pause boundaries to time segments so each price line lands on its result screen.

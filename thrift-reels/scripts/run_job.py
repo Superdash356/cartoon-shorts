@@ -53,6 +53,9 @@ def main():
         dest = os.path.join(job, "clips", name if name.endswith(".mp4") else name + ".mp4")
         fetch(src, dest, job)
         print("✓ clip", name)
+    vj, wav = os.path.join(job, "voice.json"), os.path.join(job, "vo", "full.wav")
+    if os.path.exists(vj) and not os.path.exists(wav) and os.environ.get("GOOGLE_TTS_KEY"):
+        subprocess.run([sys.executable, os.path.join(HERE, "tts.py"), vj, os.path.join(job, "vo")], check=True)
     for s in cfg.get("screens", []):
         subprocess.run([sys.executable, os.path.join(HERE, "screens.py"), os.path.join(job, s["data"]),
                         os.path.join(job, "screens"), *s["which"]], check=True)

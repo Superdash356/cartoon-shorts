@@ -87,7 +87,8 @@ trimmed) + vo/pauses.json. Model gemini-3.8-flash-tts, voice Leda, Mia style as 
    - segments: `clip` {src,start,dur,speed,zoom,src_dur (max seconds of source to read; with speed<1
        always set it to the shot's length so it never runs into the next scene, last frame holds),
        plate: {box,text,t0?,t1?} covers a burned-in caption exactly (box from stats burned_text),
-       lens: {name,value,sub,sheet_at,hidden|reveal_at} native scan overlay + white estimate sheet} | `screen` (legacy app screens, only on request)
+       lens: {name,value,sub,sheet_at,hidden|reveal_at,banner (payoff lens only),sfx_db} native scan
+       overlay (brackets + sweeping line) + white estimate sheet; cha-ching auto on reveals} | `screen` (legacy app screens, only on request)
    - texts: hook {style "box", y 0.14, from 0.0} (or a plate when the clip has a caption there) and CTA
      {style "red", y 0.62 when a sheet is up / 0.80 otherwise, "Used Scan For Worth to scan (link in bio)",
      last 3s only}

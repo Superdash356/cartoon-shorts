@@ -14,9 +14,14 @@
    most striking shot. Hook text on screen from frame 0, ≤7 words. Mia's voice starts at 0.0s
    (compose trims leading silence automatically).
 2. **Never leave the footage.** No full-screen app screens, no phone mockups, no app theme colours,
-   no App Store banner in the body of the reel. The "scan" is a **lens overlay** on the real footage:
-   thin white corner brackets + "Looking up…" pill, then a plain white iOS-style bottom sheet with
-   the estimate. It reads as a phone feature, not an ad. (spec: clip segment `"lens": {...}`)
+   no App Store banner before the payoff. The "scan" is a **lens overlay** on the real footage:
+   thin white corner brackets, a sweeping scan line and a "Looking up…" pill, then a plain white iOS-style
+   bottom sheet with the estimate. It reads as a phone feature, not an ad. (spec: clip segment `"lens": {...}`)
+   **Funnel:** the App Store GET banner (real icon) slides in only on the payoff lens, at the big reveal
+   (`"banner": true` on that one lens; it appears at reveal_at). The red link-in-bio box follows in the last 3s.
+   Never show the banner in the hook or on early items: it makes the reel read as a promo.
+   **Sound:** a cha-ching plays automatically on every price reveal (soft on countdown items, loud on
+   the big reveal; `"sfx_db"` per lens, `"auto_sfx": false` in the spec turns it off).
 3. **Hide the answer until the last 25–30%.** Sheets show `$???` (`"hidden": true` or `"reveal_at"`) until the payoff.
    The biggest number is revealed last, timed to Mia's reaction.
 4. **New thing every ≤1.5s:** cut, new item, sheet sliding up, plate text change. Held shots only when
@@ -58,7 +63,8 @@ Keep the promise honest. Only claim "$50+" when the reveal backs it.
 
 ## Checklist before rendering
 - Frame 0 has motion, the hook text, and voice starting immediately.
-- No full-screen app screen, no banner, no lime/dark app theme anywhere.
+- No full-screen app screen and no lime/dark app theme. GET banner only from the big reveal on.
+- Cha-ching lands on each reveal.
 - The first real number appears after 70% of the runtime (unless the reel is a skip).
 - Each spoken number lands while its sheet shows that number.
 - No burned-in caption visible anywhere (QA strip every 1s on source-caption clips).

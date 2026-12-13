@@ -219,6 +219,21 @@ def lens_scan_png(label="Looking up…"):
     return p
 
 
+def lens_scanline_png():
+    """Soft glowing white scan line spanning the bracket box (animated by the overlay's y)."""
+    img = Image.new("RGBA", (W, 90), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    x0, x1 = 205, 875
+    for k, a in [(30, 18), (18, 40), (9, 90), (3, 255)]:  # glow layers, outer to core
+        d.rounded_rectangle([x0, 45 - k, x1, 45 + k], radius=k, fill=(255, 255, 255, a))
+    # thin "sweep" band above the line, fading upward
+    for i in range(40):
+        d.line([(x0, 44 - i), (x1, 44 - i)], fill=(255, 255, 255, int(28 * (1 - i / 40))))
+    p = tempfile.mktemp(suffix=".png")
+    img.save(p, compress_level=1)
+    return p
+
+
 def lens_sheet_png(card, hidden):
     """iOS-style white bottom sheet with the estimate (plain system look, no app theme)."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -253,6 +268,12 @@ def clip_overlays(seg, dur):
     if ln:
         st = ln.get("sheet_at", 0.9)
         ov.append((lens_scan_png(ln.get("scan_label", "Looking up…")), f"overlay=0:0:enable='lt(t,{st})'"))
+        per = ln.get("scan_period", 0.7)  # line sweeps the bracket box top -> bottom, repeating
+        ov.append((lens_scanline_png(), f"overlay=0:'560-45+mod(t,{per})/{per}*800':enable='lt(t,{st})'"))
+        if ln.get("banner"):  # funnel: App Store GET banner only on the payoff lens, sliding in at banner_at
+            bn = os.environ.get("SFW_BANNER", os.path.join(SKILL, "brand", "appstore_banner.png"))
+            ba = ln.get("banner_at", ln.get("reveal_at", st))
+            ov.append((bn, f"overlay=(W-w)/2:'min(64,-220+(t-{ba})/0.25*284)':enable='gte(t,{ba})'"))
         slide = f"overlay=0:'if(lt(t,{st}),H,max(0,H*(1-(t-{st})/0.22)))'"
         ra = ln.get("reveal_at")
         if ln.get("hidden") or ra is not None:
@@ -388,11 +409,27 @@ def main(spec_path, out_path):
         text_png(p, c, "caption", spec.get("caption_y", 0.70))
         overlays.append((p, a, b))
 
+    sfx = list(spec.get("sfx", []))  # [{"file", "t", "db"}]
+    if spec.get("auto_sfx", True):
+        ching = os.path.join(SKILL, "brand", "cha_ching.wav")
+        t0 = 0.0
+        for sg in spec["segments"]:
+            ln = sg.get("lens")
+            if ln and os.path.exists(ching):
+                hid = ln.get("hidden") or ln.get("reveal_at") is not None
+                ra = ln.get("reveal_at")
+                if not hid:
+                    sfx.append({"file": ching, "t": t0 + ln.get("sheet_at", 0.9) + 0.05, "db": ln.get("sfx_db", -9)})
+                elif ra is not None and ra < sg["dur"]:
+                    sfx.append({"file": ching, "t": t0 + ra - 0.05, "db": ln.get("sfx_db", -4)})  # the big reveal
+            t0 += sg["dur"]
     inputs = ["-i", track]
     for p, _, _ in overlays:
         inputs += ["-i", p]
     for f, _, _ in voice:
         inputs += ["-i", f]
+    for x in sfx:
+        inputs += ["-i", x["file"] if os.path.isabs(x["file"]) else os.path.join(base, x["file"])]
 
     fc, last = ["[0:v]null[v0]"], "v0"
     for n, (_, a, b) in enumerate(overlays, start=1):
@@ -407,13 +444,18 @@ def main(spec_path, out_path):
         trim = "silenceremove=start_periods=1:start_threshold=-45dB," if spec["voice"][m].get("trim_lead", True) else ""
         fc.append(f"[{off + m}:a]aresample=48000,aformat=channel_layouts=stereo,{trim}adelay={ms}|{ms},volume={spec.get('voice_db', 2)}dB[vo{m}]")
         mix.append(f"[vo{m}]")
+    for q, x in enumerate(sfx):
+        ms = int(x["t"] * 1000)
+        fc.append(f"[{off + len(voice) + q}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms},"
+                  f"volume={x.get('db', -6)}dB[fx{q}]")
+        mix.append(f"[fx{q}]")
     fc.append(f"{''.join(mix)}amix={len(mix)}:duration=first:normalize=0,alimiter=limit=0.95[aout]")
 
     run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", ";".join(fc),
          "-map", f"[{last}]", "-map", "[aout]", "-t", f"{total:.3f}",
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-maxrate", "9M", "-bufsize", "18M", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out_path])
-    print(f"✓ {out_path} ({total:.1f}s, {len(overlays)} text overlays, {len(voice)} voice lines)")
+    print(f"✓ {out_path} ({total:.1f}s, {len(overlays)} text overlays, {len(voice)} voice lines, {len(sfx)} sfx)")
 
 
 if __name__ == "__main__":

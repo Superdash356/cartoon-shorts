@@ -120,7 +120,11 @@ Check that each spoken price lands on its result screen and that the total runs 
 
 ## 8. Deliver
 - Ask the user for the Instagram retention graph after posting; log it in references/retention_log.md.
-- Caption file per reel: first line `App name is 'Scan For Worth' 🔍`, one hook line, 4–6 hashtags
+- Caption file per reel, written for a US audience, one block per platform:
+  Instagram: line 1 `App name is 'Scan For Worth' 🔍`, then one curiosity line with US search words (Goodwill,
+  thrift flip, thrift store, flea market, resale, reseller, side hustle) ending in a question, then 5–6 hashtags.
+  TikTok: one keyword-rich title line (TikTok search reads it) with "app is Scan For Worth", then 4–5 hashtags
+  incl. #thrifttok. Pinned comment: "app is Scan For Worth, link in bio 🔍". Never promise more than the reveal shows.
   (#thrifting #goodwillfinds #thrifthaul #resell #thriftflip …). Mention: add trending audio in Instagram.
 - Bridge connected: write reels + captions to `E:\Claude Content Studio\renders\<YYYY-MM-DD>\` and
   write library.json back (stage it first, commit with its mtime). Otherwise SendUserFile.

@@ -165,6 +165,106 @@ GRADE = ("scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,cro
          "unsharp=5:5:0.5,noise=alls=4:allf=t,setsar=1,fps=30,format=yuv420p")
 
 
+def fit_text(draw, text, max_w, max_h, start=78, min_size=30):
+    """Largest Inter Bold size whose wrapped lines fit inside max_w x max_h."""
+    size = start
+    while size >= min_size:
+        f = ImageFont.truetype(BOLD, size)
+        lines = wrap(draw, text, f, max_w)
+        lh = int(size * 1.22)
+        if len(lines) * lh <= max_h and all(measure(draw, l, f) <= max_w for l in lines):
+            return f, lines, lh
+        size -= 2
+    f = ImageFont.truetype(BOLD, min_size)
+    return f, wrap(draw, text, f, max_w), int(min_size * 1.22)
+
+
+def plate_png(plate):
+    """Our own caption that fully covers a burned-in caption: white IG-style plate exactly over box."""
+    x, y, w, h = plate["box"]
+    pad = plate.get("pad", 10)
+    x, y, w, h = x - pad, y - pad, w + 2 * pad, h + 2 * pad
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([x, y, x + w, y + h], radius=min(28, h // 4), fill=(255, 255, 255, 255))
+    f, lines, lh = fit_text(d, plate["text"], w - 60, h - 30, start=plate.get("max_size", 76))
+    ty = y + (h - len(lines) * lh) / 2 + lh * 0.08
+    for i, l in enumerate(lines):
+        lw = measure(d, l, f)
+        draw_rich(img, d, (x + (w - lw) / 2, ty + i * lh), l, f, fill=(0, 0, 0, 255))
+    p = tempfile.mktemp(suffix=".png")
+    img.save(p, compress_level=1)
+    return p
+
+
+REG = os.path.join(FONTS, "Inter_400Regular.ttf")
+SEMI = os.path.join(FONTS, "Inter_600SemiBold.ttf")
+
+
+def lens_scan_png(label="Looking up…"):
+    """Native-looking visual look-up: thin white corner brackets + frosted pill. No brand colours."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    x0, y0, x1, y1, a, wd = 190, 560, 890, 1360, 90, 9
+    for (x, y, dx, dy) in [(x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)]:
+        d.line([(x, y), (x + dx * a, y)], fill=(255, 255, 255, 235), width=wd)
+        d.line([(x, y), (x, y + dy * a)], fill=(255, 255, 255, 235), width=wd)
+    f = ImageFont.truetype(SEMI, 40)
+    tw = measure(d, label, f)
+    px, py = (W - tw) / 2 - 36, y1 + 60
+    d.rounded_rectangle([px, py, px + tw + 72, py + 84], radius=42, fill=(30, 30, 32, 190))
+    d.text((px + 36, py + 42), label, font=f, fill=(255, 255, 255, 255), anchor="lm")
+    p = tempfile.mktemp(suffix=".png")
+    img.save(p, compress_level=1)
+    return p
+
+
+def lens_sheet_png(card, hidden):
+    """iOS-style white bottom sheet with the estimate (plain system look, no app theme)."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    sh = card.get("height", 470)
+    top = H - sh
+    d.rounded_rectangle([0, top, W, H + 60], radius=56, fill=(255, 255, 255, 248))
+    d.rounded_rectangle([W / 2 - 50, top + 22, W / 2 + 50, top + 34], radius=6, fill=(205, 205, 210, 255))
+    x = 64
+    d.text((x, top + 82), card.get("label", "Estimated resale value"), font=ImageFont.truetype(SEMI, 36),
+           fill=(110, 110, 118, 255), anchor="lm")
+    val = "$???" if hidden else card["value"]
+    d.text((x - 4, top + 180), val, font=ImageFont.truetype(BOLD, 128), fill=(17, 17, 17, 255), anchor="lm")
+    d.text((x, top + 292), card["name"], font=ImageFont.truetype(SEMI, 44), fill=(17, 17, 17, 255), anchor="lm")
+    if card.get("sub"):
+        d.text((x, top + 352), card["sub"], font=ImageFont.truetype(REG, 36), fill=(110, 110, 118, 255), anchor="lm")
+    p = tempfile.mktemp(suffix=".png")
+    img.save(p, compress_level=1)
+    return p
+
+
+def clip_overlays(seg, dur):
+    """[(png, filter-suffix-for-overlay)] for plates and lens on a clip segment."""
+    ov = []
+    plates = seg.get("plate") or []
+    if isinstance(plates, dict):
+        plates = [plates]
+    for pl in plates:
+        t0, t1 = pl.get("t0", 0), pl.get("t1", dur + 1)
+        ov.append((plate_png(pl), f"overlay=0:0:enable='between(t,{t0},{t1})'"))
+    ln = seg.get("lens")
+    if ln:
+        st = ln.get("sheet_at", 0.9)
+        ov.append((lens_scan_png(ln.get("scan_label", "Looking up…")), f"overlay=0:0:enable='lt(t,{st})'"))
+        slide = f"overlay=0:'if(lt(t,{st}),H,max(0,H*(1-(t-{st})/0.22)))'"
+        ra = ln.get("reveal_at")
+        if ln.get("hidden") or ra is not None:
+            ra = ra if ra is not None else dur + 1
+            ov.append((lens_sheet_png(ln, True), slide + f":enable='lt(t,{ra})'"))
+            if ra < dur:
+                ov.append((lens_sheet_png(ln, False), f"overlay=0:0:enable='gte(t,{ra})'"))
+        else:
+            ov.append((lens_sheet_png(ln, False), slide))
+    return ov
+
+
 def segment(seg, base, out, i):
     dur = seg["dur"]
     src = os.path.join(base, seg["src"])
@@ -205,6 +305,7 @@ def segment(seg, base, out, i):
              "-map", "[v]", "-map", "1:a", *enc])
         return
     if seg["type"] == "clip":
+        vf += ",tpad=stop_mode=clone:stop_duration=10"  # a source shorter than asked never shortens the reel
         vchain = f"[0:v]{vf}[v]"
         if seg.get("mask"):  # blur burned-in text: list of [x,y,w,h] in 1080x1920 output pixels
             parts, cur = [], "b0"
@@ -214,14 +315,22 @@ def segment(seg, base, out, i):
                            f"eq=brightness=-0.03[m{k}];[k{k}][m{k}]overlay={mx}:{my}[b{k+1}]")
                 cur = f"b{k+1}"
             vchain += f";[{cur}]null[v]"
+        ovs = clip_overlays(seg, dur)
+        ov_in = []
+        if ovs:
+            vchain = vchain[: vchain.rfind("[v]")] + "[o0]"
+            for k, (png, f) in enumerate(ovs):
+                ov_in += ["-loop", "1", "-t", str(dur), "-i", png]
+                vchain += f";[o{k}][{k + 2}:v]{f}[o{k + 1}]"
+            vchain += f";[o{len(ovs)}]null[v]"
         has_a = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
                                 "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip()
         if not has_a:
             run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(seg.get("start", 0)), "-t", str(dur * speed), "-i", src,
-                 *silent, "-filter_complex", vchain, "-map", "[v]", "-map", "1:a", *enc])
+                 *silent, *ov_in, "-filter_complex", vchain, "-map", "[v]", "-map", "1:a", *enc])
             return
         run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(seg.get("start", 0)), "-t", str(dur * speed), "-i", src,
-             "-f", "lavfi", "-t", str(dur), "-i", "anullsrc=r=48000:cl=stereo",
+             "-f", "lavfi", "-t", str(dur), "-i", "anullsrc=r=48000:cl=stereo", *ov_in,
              "-filter_complex", vchain + ";[0:a]aresample=48000,aformat=channel_layouts=stereo,apad[a0];[1:a][a0]amix=2:duration=first:normalize=0[a]",
              "-map", "[v]", "-map", "[a]", "-t", str(dur), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
              "-c:a", "aac", "-ar", "48000", out])
@@ -295,7 +404,8 @@ def main(spec_path, out_path):
     off = 1 + len(overlays)
     for m, (_, t, _) in enumerate(voice):
         ms = int(t * 1000)
-        fc.append(f"[{off + m}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms},volume={spec.get('voice_db', 2)}dB[vo{m}]")
+        trim = "silenceremove=start_periods=1:start_threshold=-45dB," if spec["voice"][m].get("trim_lead", True) else ""
+        fc.append(f"[{off + m}:a]aresample=48000,aformat=channel_layouts=stereo,{trim}adelay={ms}|{ms},volume={spec.get('voice_db', 2)}dB[vo{m}]")
         mix.append(f"[vo{m}]")
     fc.append(f"{''.join(mix)}amix={len(mix)}:duration=first:normalize=0,alimiter=limit=0.95[aout]")
 

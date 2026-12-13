@@ -155,6 +155,12 @@ def analyze(path, out_root):
         "per_quarter_second": {"t": times, "sharpness": [round(x, 1) for x in sharp],
                                 "brightness": [round(x, 1) for x in bright], "motion": [round(x, 2) for x in motion]},
     }
+    try:
+        sys.path.insert(0, HERE)
+        from find_text import detect
+        stats["burned_text"] = detect(path)  # [{t0,t1,box}] in 1080x1920 output px; cover with "plate"
+    except Exception as e:  # never block analysis on this
+        stats["burned_text"] = {"error": str(e)}
     stats["sheets"] = contact_sheets(path, od, meta)
     full_stills(path, os.path.join(od, "frames"), meta)
     json.dump(stats, open(os.path.join(od, "stats.json"), "w"), indent=1)
@@ -176,7 +182,10 @@ def main():
         flag = "" if s["vertical"] else "  (NOT vertical)"
         print(f"✓ {s['clip_id']}: {s['duration']:.1f}s {s['width']}x{s['height']} "
               f"steady={s['steady_windows']} cuts={s['hard_cuts']}{flag}")
-        res.append({k: s[k] for k in ("clip_id", "file", "duration", "width", "height", "steady_windows", "hard_cuts", "sheets")})
+        if s.get("burned_text"):
+            print(f"   burned-in text: {s['burned_text']}")
+        res.append({k: s[k] for k in ("clip_id", "file", "duration", "width", "height", "steady_windows", "hard_cuts",
+                                       "burned_text", "sheets")})
     json.dump(res, open(os.path.join(out, "analysis.json"), "w"), indent=1)
 
 

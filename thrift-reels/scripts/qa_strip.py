@@ -18,6 +18,9 @@ def main():
     for i, t in enumerate(ts):
         p = os.path.join(tmp, f"{i}.jpg")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", t, "-i", reel, "-frames:v", "1", "-vf", "scale=200:-1", p])
+        if not os.path.exists(p):  # past the end: grab the last frame instead
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.1", "-i", reel, "-frames:v", "1",
+                            "-vf", "scale=200:-1", p])
         ims.append(Image.open(p))
     cols = min(len(ims), 6)
     rows = (len(ims) + cols - 1) // cols

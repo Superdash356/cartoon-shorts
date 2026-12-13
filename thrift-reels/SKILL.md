@@ -1,9 +1,9 @@
 ---
 name: thrift-reels
-description: Turn real thrift-store clips (uploaded in chat or dropped in E:\Claude Content Studio\library\inbox) into FoodGauge-style Scan For Worth reels for @miafinds.it - watch every clip, pick hook and format, Mia voice, flat app screens, render. Use for "make reels", "thrift reels", new clips.
+description: Turn real thrift-store clips (uploaded in chat or in E:\Claude Content Studio\library\inbox) into curiosity-driven Scan For Worth reels for @miafinds.it - watch every clip, cover captions, native lens reveal, Mia voice, render. Use for "make reels", "thrift reels", new clips.
 ---
 
-# Thrift reels for Scan For Worth
+# Thrift reels for Scan For Worth (v3: retention-first)
 
 Real footage (a friend's thrift-store clips, hands only) → funnel reels that sell the iOS app
 **Scan For Worth: Worth Estimate** (apps.apple.com/us/app/scan-for-worth-worth-estimate/id6756079295)
@@ -36,7 +36,7 @@ python3 $SK/scripts/library.py $W/library.json add $W/analysis
 ```
 Then **Read every contact sheet of every clip** (`analysis/<id>/sheet_*.jpg`, a frame every 0.5s with
 timestamps) and look at `frames/sNNN.jpg` full stills where detail matters (tags, brand marks, damage).
-Use stats.json for steady windows and hard cuts. For each clip write notes JSON and store it:
+Use stats.json for steady windows, hard cuts and `burned_text` (caption boxes to cover with plates). For each clip write notes JSON and store it:
 `python3 $SK/scripts/library.py $W/library.json note <clip_id> notes.json`
 ```json
 {"item":"Fire-King jadeite mixing bowl","material":"milk glass","verdict":"keep|skip|maybe",
@@ -62,12 +62,10 @@ footage segments, app screens, platform, script draft. **Wait for approval** whe
   Claude writes the appraisal. Keep values realistic for US sold prices (WebSearch comps when unsure).
   Use the filmer's tag price. Duds get demand "slow", grade C/D and low values. Set `ui.status_time`
   to a plausible time, `listing.platform` + top `platform` to the chosen platform, `photo` to the jpg.
-- Do NOT use the studio-photo screen (owner's decision).
-- Render screens (flat, full-screen):
-  `python3 $SK/scripts/screens.py <item>.json <reel_dir> scan result [listing] [listed]`
-- Hide prices for curiosity: screen segments of a result can take `"cover": true` (+ `"reveal_at"`).
-- Real app icon for the GET banner: if `E:\Claude Content Studio\assets\brand\icon.png` exists, stage it and run
-  `python3 $SK/scripts/make_banner.py icon.png $W/banner.png; export SFW_BANNER=$W/banner.png`.
+- Do NOT use the studio-photo screen, full-screen app screens, phone mockups or the App Store banner
+  (retention data: they read as an ad). The scan is a `"lens"` overlay on the real footage (see formats.md).
+  `screens.py` stays only for a user who explicitly asks for app screens.
+- Item json/appraisal still matters: the lens sheet's value, name and sub line come from it.
 
 ## 5. Voice (server first, no PC needed)
 Write the script (references/voice.md rules) into `voice.json` {"text": ..., "style": optional}.
@@ -85,9 +83,12 @@ Expressive tags for Cloud TTS use square brackets: [gasp] [laughing] [whispering
    `python3 $SK/scripts/library.py $W/library.json reserve <reel_id> <clip_id> t0 t1 ...`
    Reserve the source range each segment reads: start → start + dur×speed.
 2. Write `spec.json` in the reel folder (see references/spec_example.json):
-   - segments: `clip` {src,start,dur,speed,zoom,mask:[[x,y,w,h]] blurs burned-in text} | `screen` {src png/mp4, dur, start, banner:true, push:0.03}
-   - texts: hook {style "box", y 0.14, t0 0, t1 ~3.5} and CTA {style "red", y 0.80, text
-     "Used Scan For Worth to scan (link in bio)", from the best item to the end}
+   - segments: `clip` {src,start,dur,speed,zoom,
+       plate: {box,text,t0?,t1?} covers a burned-in caption exactly (box from stats burned_text),
+       lens: {name,value,sub,sheet_at,hidden|reveal_at} native scan overlay + white estimate sheet} | `screen` (legacy app screens, only on request)
+   - texts: hook {style "box", y 0.14, from 0.0} (or a plate when the clip has a caption there) and CTA
+     {style "red", y 0.62 when a sheet is up / 0.80 otherwise, "Used Scan For Worth to scan (link in bio)",
+     last 3s only}
    - voice [{file, t, caption:false}], ambience_db -16, voice_db 3, optional captions [[text,t0,t1]]
    - `src` may be absolute paths into $W/clips (mixing clips).
 3. `python3 $SK/scripts/compose.py spec.json "<reel_id>.mp4"`. Each render takes about a minute.
@@ -110,10 +111,12 @@ when asked or when footage already lives on Drive.
 
 ## 7. QA (always)
 `python3 $SK/scripts/qa_strip.py reel.mp4 qa.jpg t1 t2 ...` (one still per segment midpoint), Read it, and look:
-screens flat and readable, banner and red box placed, hook readable, no repeated footage, no faces.
+frame 0 has motion + hook, lens sheets readable, no burned-in caption showing, red box only in the
+last 3s, no repeated footage, no faces. Run the formats.md checklist.
 Check that each spoken price lands on its result screen and that the total runs 9–26s. Fix and re-render.
 
 ## 8. Deliver
+- Ask the user for the Instagram retention graph after posting; log it in references/retention_log.md.
 - Caption file per reel: first line `App name is 'Scan For Worth' 🔍`, one hook line, 4–6 hashtags
   (#thrifting #goodwillfinds #thrifthaul #resell #thriftflip …). Mention: add trending audio in Instagram.
 - Bridge connected: write reels + captions to `E:\Claude Content Studio\renders\<YYYY-MM-DD>\` and
@@ -122,10 +125,9 @@ Check that each spoken price lands on its result screen and that the total runs 
 - Reply: one line per reel (format · hook · length) and footage left in the library.
 
 ## Gotchas
-- Footage that is a posted reel (burned-in text, music): mute it (ambience_db -60), skip text-only
-  parts, mask text that runs through the whole clip and put a wide label box over the mask. Crop item
-  photos below the text. Ask the filmer for raw files next time.
-- Mid-reel text boxes go on footage only. On app screens they collide with the GET banner.
+- Footage that is a posted reel (burned-in text, music): mute it (ambience_db -60) and cover every
+  caption with a plate (never blur). Ask the filmer for raw files next time.
+- Keep the red CTA above a visible lens sheet (y 0.62) so they don't overlap.
 - render.mjs: always `--workers 1` (2 workers hang); screens.py already does this.
 - Use the system Chrome (CHROME_PATH). Playwright's browser CDN is blocked.
 - Clips without an audio stream: compose.py expects audio; add one with

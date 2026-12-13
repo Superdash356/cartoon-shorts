@@ -1,70 +1,67 @@
-# Formats, curiosity hooks and retention
+# Formats, hooks and retention (v3, from real Instagram retention data)
 
-Goal of every reel: make people curious enough to watch to the end and to want the app
-("wait, what app is that?"). Curiosity beats feature demos. The studio-photo feature is NOT used.
-
-## Base funnel (from FoodGauge reel DgvoOHasbOJ, 194K views)
-1. 0–3s: real footage + white hook box. Nothing else on screen.
-2. Item beats: footage 1–2s → flat full-screen scan 1.0–1.4s → flat full-screen result held 2.2–3.7s
-   with the App Store GET banner on top of every app screen.
-3. From the payoff to the end: red box "Used Scan For Worth to scan (link in bio)".
-4. App name never spoken. Caption line 1: `App name is 'Scan For Worth'`. Pin a comment with it.
-
-Owner's hard rules: flat full-screen screens (never tilted), every app screen readable, footage cuts
-fast (1–2s, speed 1.1–1.15 ok), no footage segment ever repeated, show only the feature that fits,
-not always eBay, clips from different files may be mixed.
-
-## Retention engine (use in every reel)
-1. **Open loop in the first second.** The hook asks a question the reel answers only at the end:
-   a hidden price, "one of these is worth $200+", "I almost left this".
-2. **Hide the answer.** Cover prices on early result screens: in a spec screen segment set
-   `"cover": true` (shows $??? over the value and the quick/fair/top row) and optionally
-   `"reveal_at": 1.2` to uncover it partway through. Reveal the biggest number last.
-3. **Promise the payoff out loud:** "wait for the last one", "the third one is insane".
-   Promise it once, early, and deliver it.
-4. **Something new every 1.5–2s:** a cut, a new item, a screen, a text pop, a zoom (`"zoom": 1.08` on a clip).
-   No shot lingers unless it's a result being read.
-5. **Escalate:** order items from low → high value (a dud early is fine). Best item last.
-6. **Invite the guess:** "guess before I scan 👇" (text box) and a caption asking for guesses.
-   Comments push reach.
-7. **Loop ending:** the last line flows back into the hook so rewatches feel seamless
-   ("...and that's why I scan everything" → "wait, what is THIS doing at Goodwill?").
-8. **The app is the answer, never an ad.** It appears as the tool that solved the mystery. The red box
-   shows up only once the payoff lands.
-
-## Format menu (pick from what the footage shows; rotate)
-| id | footage needed | shape | length |
+## What the data said (first AI vase reel, 22s, Instagram "How long people watched")
+| time | still watching | what was on screen | lesson |
 |---|---|---|---|
-| `guess-the-price` (default) | 1–3 items with a good reach/hold | hook question → item → "guess? 👇" → scan → covered result → next … → final reveal (cover off) | 12–20s |
-| `countdown` | 3 items | "ranked by what the app says they're worth" #3 → #2 → #1, each covered until its turn | 15–24s |
-| `almost-left-it` | 1 item + aisle/walk shot | story: walking past → went back → scan → reveal | 10–15s |
-| `keep-skip` | 2–4 items incl. a dud | dud gets "Slow mover" + flat voice; best one last | 18–24s |
-| `tag-shock` | price sticker close-up | "$3.99 tag…" → scan → number | 8–12s |
-| `listed-in-seconds` | item in cart/car | result → listing (platform fits item) → listed | 12–18s |
-| `would-you-buy` | 2 similar items | two covered results → reveal both → "which one?" | 12–18s |
+| 0–1s | ~97% | slow AI hand reach, 0.6s of silence before Mia spoke | fine, but no motion or sound in frame 1 |
+| 1–2s | ~75% | hook text, voice only just starting | **the hook didn't land.** Lost a quarter in one second |
+| 2–5s | ~51% | footage switched to a tilted branded phone screen ("Okay, I'm scanning it") | **context switch to app UI = feels like an ad** |
+| 5–12s | ~18% | price shown early (~6s), then studio/listing feature tour | **payoff given away early**, then nothing new to wait for |
+| 12–22s | ~10% | listing screens, CTA | weak ending, no loop |
 
-Platform for listing screens: bags/clothes → poshmark/depop; furniture → facebook; vintage decor,
-glass → etsy; collectibles, brands, electronics → ebay; everyday → mercari. Or none.
+## Rules that follow (hard rules)
+1. **Frame 0 = motion + the hook.** Start mid-action (hand already grabbing, item already turning) or on the
+   most striking shot. Hook text on screen from frame 0, ≤7 words. Mia's voice starts at 0.0s
+   (compose trims leading silence automatically).
+2. **Never leave the footage.** No full-screen app screens, no phone mockups, no app theme colours,
+   no App Store banner in the body of the reel. The "scan" is a **lens overlay** on the real footage:
+   thin white corner brackets + "Looking up…" pill, then a plain white iOS-style bottom sheet with
+   the estimate. It reads as a phone feature, not an ad. (spec: clip segment `"lens": {...}`)
+3. **Hide the answer until the last 25–30%.** Sheets show `$???` (`"hidden": true` or `"reveal_at"`) until the payoff.
+   The biggest number is revealed last, timed to Mia's reaction.
+4. **New thing every ≤1.5s:** cut, new item, sheet sliding up, plate text change. Held shots only when
+   a number is being read (≤2.5s).
+5. **12–18s total.** Shorter is better while this account is new.
+6. **App name appears once:** red box "Used Scan For Worth to scan (link in bio)" in the **last 3s only**,
+   placed above the sheet (y 0.62) if a sheet is visible. Caption line 1 `App name is 'Scan For Worth'`.
+7. **End on a loop or a question** that sends viewers back to frame 0 or into the comments.
+8. **Burned-in captions on source footage are covered, never blurred:** use a `"plate"`
+   ({box from analysis burned_text, text}) so our caption sits exactly on top of theirs.
+   The plate carries the hook, the "#3 ·" labels, or a running line. It must say something useful.
+9. Not every reel needs a number. Some can be "is this worth anything?" → lens says "Common, ~$3. Skip".
 
-## Curiosity hook bank (≤10 words, one emoji at the end, CAPS on 1–2 words)
-- "one of these Goodwill finds is worth $200+ 👀"
-- "I almost walked past this at Goodwill… 😭"
-- "guess what this $4 thrift find is worth 👇"
-- "the app told me NOT to leave this 😳"
-- "everyone walks past this shelf at Goodwill 🤫"
-- "I scanned the ugliest thing at Goodwill… 💀"
-- "ranked my Goodwill finds by what they're worth 💰"
-- "this is why I scan EVERYTHING at Goodwill 🔍"
-- "$3.99 tag. wait for it… 💸"
-Match the hook to the footage: a reach/grab clip → "almost walked past"; several items → ranked or
-"one of these"; a tag close-up → number hook; an ugly item → "ugliest thing".
+## Lens sheet fields
+`{"name": "Hand-carved teak heart bowl", "value": "$25–45", "sub": "Sells in ~12 days · best on Etsy",
+  "label": "Estimated resale value", "sheet_at": 0.8, "hidden": true | "reveal_at": 1.6, "scan_label": "Looking up…"}`
+Keep `sub` short and plain. Platform only when it fits the item (Etsy, eBay, Facebook, Poshmark, Mercari, or none).
 
-## Text
-Hook box (style box, y 0.14) and red CTA box (style red, y 0.80) by default. Optional small box mid-reel:
-"guess? 👇", "#2", "wait for #1…". No word-by-word captions.
+## Formats (pick from the footage, rotate)
+| id | footage | shape | length |
+|---|---|---|---|
+| `guess-the-price` (default) | 1–3 items | hook question → item → lens ($???) → next → final reveal | 12–16s |
+| `countdown` | 3–4 items | "#4 → #1" plates, each lens reveals on its turn, #1 delayed | 15–18s |
+| `almost-left-it` | 1 item + aisle | walking past → back → lens reveal | 10–14s |
+| `glow-up` | item + restore/clean footage | ugly find → lens $??? → fast process montage → reveal on the finished piece | 14–18s |
+| `skip-or-keep` | 2–3 items incl. a dud | dud: "Common, ~$3. Skip" (no reveal tension); best last | 12–16s |
+| `tag-shock` | price sticker | "$3.99 tag…" → lens → number | 8–12s |
+
+## Curiosity hook bank (≤7 words on screen; voice can say more)
+- "everyone walked past this 😭"
+- "one of these is worth $50+ 👀"
+- "guess what this $4 bowl is worth 👇"
+- "I almost left this at Goodwill"
+- "is this junk or money? 🤔"
+- "ranked my finds by value 💰"
+- "the ugliest thing at Goodwill… 💀"
+- "$3.99 tag. wait for it…"
+Keep the promise honest. Only claim "$50+" when the reveal backs it.
 
 ## Checklist before rendering
-- Hook question isn't answered before the last 30% of the reel.
-- Each spoken number lands on its uncovered result screen.
-- No app screen shorter than 1.0s (scan) / 2.2s (result); a covered result can be 1.6s.
-- 9–24s total. Ends on the best item, flowing back into the hook.
+- Frame 0 has motion, the hook text, and voice starting immediately.
+- No full-screen app screen, no banner, no lime/dark app theme anywhere.
+- The first real number appears after 70% of the runtime (unless the reel is a skip).
+- Each spoken number lands while its sheet shows that number.
+- No burned-in caption visible anywhere (QA strip every 1s on source-caption clips).
+- Red box only in the last 3s. Length 12–18s.
+- After posting, ask for the "How long people watched" graph and log where the drops are in
+  references/retention_log.md. Adjust the rules when a pattern repeats.

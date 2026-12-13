@@ -8,6 +8,7 @@ stage it in at the start of a run and commit it back at the end.
   library.py LIB note CLIP_ID NOTES.json      store Claude's notes for a clip (see SKILL.md schema)
   library.py LIB reserve REEL_ID CLIP_ID T0 T1 [CLIP_ID T0 T1 ...]
                                                mark segments used; fails if any overlaps a used one
+  library.py LIB release REEL_ID               drop a reel's reservations (when re-cutting it)
   library.py LIB free [CLIP_ID]               unused seconds per clip (>=0.5s windows)
   library.py LIB report                        clips, items, notes status, used/free seconds, reels
 """
@@ -52,6 +53,7 @@ def main():
                                             "added": datetime.date.today().isoformat()})
             c.update({"file": s["file"], "duration": s["duration"], "size": [s["width"], s["height"]],
                       "steady_windows": s["steady_windows"], "hard_cuts": s["hard_cuts"],
+                      "burned_text": s.get("burned_text", []),
                       "analysis_dir": os.path.join(os.path.abspath(a[0]), s["clip_id"])})
         save(p, lib)
         print(f"{len(an)} clips registered; library has {len(C)}")
@@ -80,6 +82,12 @@ def main():
                               "segments": [[c, t0, t1] for c, t0, t1 in trip]}
         save(p, lib)
         print(f"reserved {len(trip)} segments for {reel}")
+    elif cmd == "release":
+        for c in C.values():
+            c["used"] = [u for u in c["used"] if u["reel"] != a[0]]
+        lib["reels"].pop(a[0], None)
+        save(p, lib)
+        print("released", a[0])
     elif cmd == "free":
         for cid, c in C.items():
             if a and cid != a[0]:

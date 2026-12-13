@@ -326,10 +326,10 @@ def segment(seg, base, out, i):
         has_a = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
                                 "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip()
         if not has_a:
-            run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(seg.get("start", 0)), "-t", str(dur * speed), "-i", src,
+            run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(seg.get("start", 0)), "-t", str(min(dur * speed, seg.get("src_dur", 1e9))), "-i", src,
                  *silent, *ov_in, "-filter_complex", vchain, "-map", "[v]", "-map", "1:a", *enc])
             return
-        run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(seg.get("start", 0)), "-t", str(dur * speed), "-i", src,
+        run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(seg.get("start", 0)), "-t", str(min(dur * speed, seg.get("src_dur", 1e9))), "-i", src,
              "-f", "lavfi", "-t", str(dur), "-i", "anullsrc=r=48000:cl=stereo", *ov_in,
              "-filter_complex", vchain + ";[0:a]aresample=48000,aformat=channel_layouts=stereo,apad[a0];[1:a][a0]amix=2:duration=first:normalize=0[a]",
              "-map", "[v]", "-map", "[a]", "-t", str(dur), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",

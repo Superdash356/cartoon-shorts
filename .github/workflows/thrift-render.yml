@@ -55,6 +55,7 @@ jobs:
         env:
           GH_TOKEN: "${{ github.token }}"
           GOOGLE_TTS_KEY: "${{ secrets.GOOGLE_TTS_KEY }}"
+          GEMINI_KEY: "${{ secrets.GEMINI_KEY }}"
           TELEGRAM_BOT_TOKEN: "${{ secrets.TELEGRAM_BOT_TOKEN }}"
           TELEGRAM_CHAT_ID: "${{ secrets.TELEGRAM_CHAT_ID }}"
         run: |

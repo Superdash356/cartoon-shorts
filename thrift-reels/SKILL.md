@@ -67,23 +67,25 @@ footage segments, app screens, platform, script draft. **Wait for approval** whe
   `screens.py` stays only for a user who explicitly asks for app screens.
 - Item json/appraisal still matters: the lens sheet's value, name and sub line come from it.
 
-## 5. Voice (server first, no PC needed)
-Write the script (references/voice.md rules) into `voice.json` {"text": ..., "style": optional}.
-1. **GitHub (default, phone-only):** put voice.json in `thrift-jobs/<reel_id>/` on main. The workflow
-   "Thrift voice (Mia)" runs scripts/tts.py with repo secret GOOGLE_TTS_KEY (Cloud Text-to-Speech,
-   Gemini-TTS, voice Leda, billed to the user's Cloud credits) and commits `vo/full.wav` + `vo/pauses.json`.
-   Pull it (wait ~1 min, `git pull`) and time the edit to `pauses.json`.
-2. Workspace: `GOOGLE_TTS_KEY=... python3 $SK/scripts/tts.py voice.json vo/` when texttospeech.googleapis.com
-   is reachable. The key comes from the user or ~/.secrets, never from a file in the repo.
-3. Fallback: AI Studio in the built-in browser (references/voice.md). The user clicks Save.
-Expressive tags for Cloud TTS use square brackets: [gasp] [laughing] [whispering] [short pause].
+## 5. Voice (Gemini API from the workspace: default, no PC)
+Write the script into `voice.json` {"text": ...} using the references/voice.md rules. It must fit the cut: about 2.3 words/s,
+hook line first, the number on the reveal. Then:
+`GEMINI_KEY=<key> python3 $SK/scripts/gemini_tts.py voice.json vo/` → vo/full.wav (leading/trailing silence
+trimmed) + vo/pauses.json. Model gemini-3.8-flash-tts, voice Leda, Mia style as director's notes.
+- The key is an AI Studio key (aistudio.google.com/apikey). Ask the user for it if not given in this chat.
+  Keep it in ~/.secrets only. Never write it into any file, spec, commit or log.
+- Time the edit to the voice: map each phrase to the pauses, then set segment durations so every
+  lens reveal_at lands on the spoken number.
+- Fallbacks: GitHub workflow "Thrift voice (Mia)" (secret GOOGLE_TTS_KEY, Cloud TTS) or AI Studio in the
+  browser (references/voice.md; the user clicks Save).
 
 ## 6. Build + render
 1. Reserve footage (fails on any reuse):
    `python3 $SK/scripts/library.py $W/library.json reserve <reel_id> <clip_id> t0 t1 ...`
    Reserve the source range each segment reads: start → start + dur×speed.
 2. Write `spec.json` in the reel folder (see references/spec_example.json):
-   - segments: `clip` {src,start,dur,speed,zoom,
+   - segments: `clip` {src,start,dur,speed,zoom,src_dur (max seconds of source to read; with speed<1
+       always set it to the shot's length so it never runs into the next scene, last frame holds),
        plate: {box,text,t0?,t1?} covers a burned-in caption exactly (box from stats burned_text),
        lens: {name,value,sub,sheet_at,hidden|reveal_at} native scan overlay + white estimate sheet} | `screen` (legacy app screens, only on request)
    - texts: hook {style "box", y 0.14, from 0.0} (or a plate when the clip has a caption there) and CTA

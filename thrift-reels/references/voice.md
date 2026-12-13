@@ -3,7 +3,7 @@
 Persona: Mia Collins (@miafinds.it), AI creator persona, US Gen Z thrifter. Faceless.
 
 ## Engine
-Default: server-side Cloud Text-to-Speech (scripts/tts.py, GitHub workflow 'Thrift voice (Mia)').
+Default: Gemini API from the workspace (scripts/gemini_tts.py, env GEMINI_KEY). Secondary: Cloud TTS on GitHub (tts.py).
 The AI Studio browser steps below are the fallback.
 
 ### Fallback: AI Studio

@@ -9,18 +9,13 @@ Tags in the text like AI Studio: <gasp> <laugh> <sigh> <whisper>.
 """
 import base64, json, os, re, subprocess, sys, urllib.error, urllib.request
 
-MIA_STYLE = ("Read this as a 21-year-old American Gen Z girl filming a thrift haul on her phone, talking to her best "
-             "friend. Genuinely shocked and giddy, fast and casual, big natural ups and downs in pitch, little breathy "
-             "laughs, slight vocal fry at line ends, teasing and suspenseful before reveals, whispers right before the "
-             "big reveal then gets loud and excited. Not a narrator, not polished. Start talking immediately")
+MIA_STYLE = ("a giddy, fast-talking 21-year-old American girl filming her thrift haul, big natural pitch ups "
+             "and downs, a quick whisper right before each reveal, then loud and excited")
 MODELS = ["gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts"]
 
 
 def synth(text, style, voice, model, key):
-    prompt = ("# DIRECTOR'S NOTES (do not read these aloud)\n"
-              f"Style: {style}\n"
-              "Speak ONLY the transcript below, word for word, nothing else.\n\n"
-              f"# TRANSCRIPT\n{text}")
+    prompt = f"Say this as {style}:\n{text}"  # short cue: long notes get read aloud
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
                                  "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
@@ -41,16 +36,26 @@ def main():
     key = os.environ.get("GEMINI_KEY")
     if not key:
         sys.exit("GEMINI_KEY is not set")
-    last = None
+    words = len(re.sub(r"<[^>]+>", " ", cfg["text"]).split())
+    max_s = words / 1.7 + 2.5  # Mia talks ~2.3 words/s; anything far slower means the cue was read aloud
+    last, pcm = None, None
     for m in ([cfg["model"]] if cfg.get("model") else MODELS):
-        try:
-            pcm, rate = synth(cfg["text"], cfg.get("style", MIA_STYLE), cfg.get("voice", "Leda"), m, key)
+        for attempt in range(4):
+            try:
+                pcm, rate = synth(cfg["text"], cfg.get("style", MIA_STYLE), cfg.get("voice", "Leda"), m, key)
+            except urllib.error.HTTPError as e:
+                last = f"{m}: HTTP {e.code} {e.read()[:300].decode(errors='ignore')}"
+                print("…", last)
+                break
+            secs = len(pcm) / 2 / rate
+            if secs <= max_s:
+                break
+            print(f"… {m} attempt {attempt + 1}: {secs:.1f}s for {words} words (max {max_s:.1f}s), retrying")
+            pcm = None
+        if pcm:
             break
-        except urllib.error.HTTPError as e:
-            last = f"{m}: HTTP {e.code} {e.read()[:300].decode(errors='ignore')}"
-            print("…", last)
-    else:
-        sys.exit(f"TTS failed. {last}")
+    if not pcm:
+        sys.exit(f"TTS failed or kept running long. {last or ''}")
     raw = os.path.join(out, "_raw.pcm")
     open(raw, "wb").write(pcm)
     wav = os.path.join(out, "full.wav")

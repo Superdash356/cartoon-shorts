@@ -49,6 +49,8 @@ Keep `sub` short and plain. Platform only when it fits the item (Etsy, eBay, Fac
 | `glow-up` | item + restore/clean footage | ugly find → lens $??? → fast process montage → reveal on the finished piece | 14–18s |
 | `skip-or-keep` | 2–3 items incl. a dud | dud: "Common, ~$3. Skip" (no reveal tension); best last | 12–16s |
 | `tag-shock` | price sticker | "$3.99 tag…" → lens → number | 8–12s |
+| `prices-worth-it` | 3–4 items with readable Goodwill tags | frame 0 = sharp tag + "Goodwill wants $X for THIS??" → per item: tag (0.8s) → lens verdict (steal / skip) → best last with banner | 12–15s |
+| `only-one` | 4 items | frame 0 = 2x2 grid labelled A–D + "only ONE is worth real money 👀" → "guess before I scan" → reveals D→A, rising, best last | 13–15s |
 
 ## Curiosity hook bank (≤7 words on screen; voice can say more)
 - "everyone walked past this 😭"

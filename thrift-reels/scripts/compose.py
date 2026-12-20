@@ -264,6 +264,13 @@ def clip_overlays(seg, dur):
     for pl in plates:
         t0, t1 = pl.get("t0", 0), pl.get("t1", dur + 1)
         ov.append((plate_png(pl), f"overlay=0:0:enable='between(t,{t0},{t1})'"))
+    for st in seg.get("stickers", []):  # meme emoji: pops in at t0 with a tiny scale bounce
+        t0, t1 = st.get("t0", 0), st.get("t1", dur + 1)
+        ov.append((sticker_png(st), f"overlay=0:0:enable='between(t,{t0},{t1})'"))
+    if seg.get("banner_at") is not None:  # App Store GET banner on a plain clip (end card)
+        bn = os.environ.get("SFW_BANNER", os.path.join(SKILL, "brand", "appstore_banner.png"))
+        ba = seg["banner_at"]
+        ov.append((bn, f"overlay=(W-w)/2:'min(64,-220+(t-{ba})/0.25*284)':enable='gte(t,{ba})'"))
     ln = seg.get("lens")
     if ln:
         st = ln.get("sheet_at", 0.9)
@@ -286,11 +293,51 @@ def clip_overlays(seg, dur):
     return ov
 
 
+def clip_vf(seg):
+    """Grade + camera moves for a clip: zoom (+focus point), punch-in, shake, deep-fried meme look."""
+    zoom = seg.get("zoom", 1.0)
+    punch = seg.get("punch", 0)          # extra zoom that snaps back to `zoom` in 0.18s (snap zoom)
+    shake = seg.get("shake", 0)          # px amplitude of a meme shake
+    fx, fy = seg.get("focus", [0.5, 0.5])  # where to zoom toward (fractions of the frame)
+    if shake and zoom < 1.06:
+        zoom = 1.06
+    base = "scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920"
+    if zoom != 1.0 or punch:
+        z = f"({zoom}+{punch}*max(0,1-t/0.18))" if punch else f"{zoom}"
+        ev = ":eval=frame" if punch else ""
+        sx = f"(iw-1080)*{fx}" + (f"+sin(t*53)*{shake}" if shake else "")
+        sy = f"(ih-1920)*{fy}" + (f"+cos(t*41)*{shake}" if shake else "")
+        base += (f",scale=w='trunc(iw*{z}/2)*2':h='trunc(ih*{z}/2)*2'{ev}:flags=bicubic,"
+                 f"crop=1080:1920:x='max(0,min(iw-1080,{sx}))':y='max(0,min(ih-1920,{sy}))'")
+    post = ",unsharp=5:5:0.5,noise=alls=4:allf=t"
+    if seg.get("deepfry"):  # black & white, crushed, sharpened, grainy reaction-meme look
+        post = ",hue=s=0,eq=contrast=1.75:brightness=0.04,unsharp=7:7:2.2,noise=alls=22:allf=t"
+    return base + post + ",setsar=1,fps=30,format=yuv420p"
+
+
+def emoji_png(code):
+    p = os.path.join(SKILL, "brand", "emoji_big", code + ".png")
+    if not os.path.exists(p):
+        raise SystemExit(f"emoji {code} missing: run scripts/make_emoji.py for it")
+    return p
+
+
+def sticker_png(st):
+    """Big emoji sticker {emoji: '1F480', x, y (centre px), size, rot}."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    e = Image.open(emoji_png(st["emoji"])).convert("RGBA")
+    sz = st.get("size", 360)
+    e = e.resize((sz, sz), Image.LANCZOS).rotate(st.get("rot", 0), expand=True, resample=Image.BICUBIC)
+    img.alpha_composite(e, (int(st.get("x", W / 2) - e.width / 2), int(st.get("y", H / 2) - e.height / 2)))
+    p = tempfile.mktemp(suffix=".png")
+    img.save(p, compress_level=1)
+    return p
+
+
 def segment(seg, base, out, i):
     dur = seg["dur"]
     src = os.path.join(base, seg["src"])
-    zoom = seg.get("zoom", 1.0)
-    vf = GRADE if zoom == 1.0 else GRADE.replace("crop=1080:1920", f"scale=iw*{zoom}:-2,crop=1080:1920")
+    vf = clip_vf(seg)
     speed = seg.get("speed", 1.0)
     if speed != 1.0:
         vf = f"setpts=PTS/{speed}," + vf

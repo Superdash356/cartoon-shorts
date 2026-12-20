@@ -50,7 +50,8 @@ Keep `sub` short and plain. Platform only when it fits the item (Etsy, eBay, Fac
 | `skip-or-keep` | 2–3 items incl. a dud | dud: "Common, ~$3. Skip" (no reveal tension); best last | 12–16s |
 | `tag-shock` | price sticker | "$3.99 tag…" → lens → number | 8–12s |
 | `prices-worth-it` | 3–4 items with readable Goodwill tags | frame 0 = sharp tag + "Goodwill wants $X for THIS??" → per item: tag (0.8s) → lens verdict (steal / skip) → best last with banner | 12–15s |
-| `only-one` | 4 items | frame 0 = 2x2 grid labelled A–D + "only ONE is worth real money 👀" → "guess before I scan" → reveals D→A, rising, best last | 13–15s |
+| `meme-glowup` (v4, see meme_style.md) | flawed item + its price tag + cleaning/restore footage | deadpan male voice, meme freeze/emoji/SFX every 1–2 s, hidden $??? → glow-up montage → reveal → ironic joke → CTA "free to try" | 18–23s |
+| `only-one` (FLOPPED: 2x2 grid opener, abstract game; don't use) | 4 items | frame 0 = 2x2 grid labelled A–D + "only ONE is worth real money 👀" → "guess before I scan" → reveals D→A, rising, best last | 13–15s |
 
 ## Curiosity hook bank (≤7 words on screen; voice can say more)
 - "everyone walked past this 😭"

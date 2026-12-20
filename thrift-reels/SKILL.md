@@ -10,7 +10,7 @@ Real footage (a friend's thrift-store clips, hands only) → funnel reels that s
 on Instagram persona **@miafinds.it** (Mia Collins, labelled AI creator, US audience).
 
 When the user calls this skill with clips, start immediately. Don't ask what to do.
-Read `references/formats.md` (curiosity + retention rules) before planning and `references/voice.md` before the voice step.
+Read `references/formats.md` (curiosity + retention rules) and `references/meme_style.md` (current best style) before planning and `references/voice.md` before the voice step.
 
 ## 0. Setup (each new workspace)
 ```bash
@@ -46,6 +46,10 @@ Use stats.json for steady windows, hard cuts and `burned_text` (caption boxes to
  "hook_ideas":["curiosity: what is THIS doing at Goodwill"],"best_formats":["value-reveal","keep-skip"]}
 ```
 Never use segments with faces, other people's text or logos, or heavy shake.
+
+## 2b. Reference reels (when the user sends examples)
+`GEMINI_KEY=... python3 $SK/scripts/gemini_video_notes.py ref.mp4 notes.md` gives a timestamped breakdown
+(transcript, SFX, memes, cuts, story) because Gemini hears audio. Read it next to the contact sheets.
 
 ## 3. Plan reels, then get approval
 Group items into reels using the format menu in references/formats.md. Fit format and hook to what

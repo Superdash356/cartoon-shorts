@@ -1,0 +1,388 @@
+{
+ "segments": [
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 0.0,
+   "dur": 1.0,
+   "speed": 0.9,
+   "src_dur": 0.9,
+   "punch": 0.35
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 2.0,
+   "dur": 1.4,
+   "src_dur": 1.4,
+   "zoom": 1.1
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 0.95,
+   "dur": 1.9,
+   "speed": 0.6,
+   "src_dur": 0.8,
+   "zoom": 1.9,
+   "focus": [
+    0.5,
+    0.45
+   ]
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 5.75,
+   "dur": 1.3,
+   "speed": 0.6,
+   "src_dur": 0.7,
+   "zoom": 2.2,
+   "focus": [
+    0.26,
+    0.73
+   ],
+   "punch": 0.5
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 3.6,
+   "dur": 1.6,
+   "src_dur": 0.04,
+   "deepfry": true,
+   "shake": 14,
+   "zoom": 1.12,
+   "stickers": [
+    {
+     "emoji": "1F47B",
+     "x": 760,
+     "y": 640,
+     "size": 400,
+     "rot": -12
+    }
+   ]
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 6.85,
+   "dur": 1.6,
+   "speed": 0.5,
+   "src_dur": 0.5,
+   "lens": {
+    "name": "x",
+    "value": "x",
+    "sheet_at": 9
+   }
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 9.0,
+   "dur": 1.8,
+   "speed": 0.5,
+   "src_dur": 0.3,
+   "lens": {
+    "name": "Silverplate coffee pot",
+    "value": "$???",
+    "sub": "Heavy tarnish \u00b7 sold as is",
+    "sheet_at": 0.05,
+    "hidden": true
+   },
+   "stickers": [
+    {
+     "emoji": "1F922",
+     "x": 790,
+     "y": 560,
+     "size": 330,
+     "rot": 8,
+     "t0": 0.4
+    }
+   ]
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 9.6,
+   "dur": 0.38,
+   "src_dur": 0.38
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 11.6,
+   "dur": 0.38,
+   "src_dur": 0.38
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 17.3,
+   "dur": 0.38,
+   "src_dur": 0.38
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 18.4,
+   "dur": 0.38,
+   "src_dur": 0.38
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 22.4,
+   "dur": 0.38,
+   "src_dur": 0.38
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 26.0,
+   "dur": 0.38,
+   "src_dur": 0.38
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 37.2,
+   "dur": 0.38,
+   "src_dur": 0.38
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 39.3,
+   "dur": 0.38,
+   "src_dur": 0.38
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 48.8,
+   "dur": 0.38,
+   "src_dur": 0.38
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 60.4,
+   "dur": 0.38,
+   "src_dur": 0.38
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 64.0,
+   "dur": 2.6,
+   "speed": 0.62,
+   "src_dur": 1.6,
+   "punch": 0.15,
+   "lens": {
+    "name": "Silverplate coffee pot",
+    "value": "$45\u201390",
+    "sub": "Polished \u00b7 ornate silverplate",
+    "sheet_at": 0.3,
+    "reveal_at": 0.85,
+    "banner": true
+   },
+   "stickers": [
+    {
+     "emoji": "1F911",
+     "x": 820,
+     "y": 560,
+     "size": 320,
+     "rot": -8,
+     "t0": 0.9
+    }
+   ]
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 67.0,
+   "dur": 2.4,
+   "src_dur": 2.4,
+   "stickers": [
+    {
+     "emoji": "2615",
+     "x": 830,
+     "y": 1180,
+     "size": 260,
+     "rot": 10,
+     "t0": 0.9
+    }
+   ]
+  },
+  {
+   "type": "clip",
+   "src": "clips/MAIN.mp4",
+   "start": 69.4,
+   "dur": 3.2,
+   "src_dur": 0.6,
+   "banner_at": 0.0
+  }
+ ],
+ "texts": [
+  {
+   "text": "Goodwill wants $20 for this crusty teapot \ud83d\udc80",
+   "t0": 0,
+   "t1": 4.3,
+   "y": 0.17,
+   "style": "caption"
+  },
+  {
+   "text": "$20.00 \ud83d\udc80",
+   "t0": 4.45,
+   "t1": 5.6,
+   "y": 0.32,
+   "style": "caption"
+  },
+  {
+   "text": "it's literally haunted",
+   "t0": 5.6,
+   "t1": 7.2,
+   "y": 0.17,
+   "style": "caption"
+  },
+  {
+   "text": "let me scan it real quick",
+   "t0": 7.2,
+   "t1": 8.8,
+   "y": 0.17,
+   "style": "caption"
+  },
+  {
+   "text": "not like this",
+   "t0": 9.100000000000001,
+   "t1": 10.6,
+   "y": 0.17,
+   "style": "caption"
+  },
+  {
+   "text": "glow up time \u2728",
+   "t0": 10.799999999999999,
+   "t1": 12.8,
+   "y": 0.17,
+   "style": "caption"
+  },
+  {
+   "text": "scan it again\u2026",
+   "t0": 12.899999999999999,
+   "t1": 15.0,
+   "y": 0.17,
+   "style": "caption"
+  },
+  {
+   "text": "anyway I'm making tea in it",
+   "t0": 17.0,
+   "t1": 19.4,
+   "y": 0.17,
+   "style": "caption"
+  },
+  {
+   "text": "Download Scan For Worth \u00b7 free to try \ud83d\udd0d",
+   "t0": 19.4,
+   "t1": 22.600000000000005,
+   "y": 0.74,
+   "style": "red"
+  }
+ ],
+ "sfx": [
+  {
+   "file": "<skill>/brand/sfx/whoosh.wav",
+   "t": 0.0,
+   "db": -8
+  },
+  {
+   "file": "<skill>/brand/sfx/whoosh.wav",
+   "t": 2.3,
+   "db": -11
+  },
+  {
+   "file": "<skill>/brand/sfx/vine_boom.wav",
+   "t": 4.55,
+   "db": -3
+  },
+  {
+   "file": "<skill>/brand/sfx/record_scratch.wav",
+   "t": 5.6,
+   "db": -6
+  },
+  {
+   "file": "<skill>/brand/sfx/gross_buzz.wav",
+   "t": 9.200000000000001,
+   "db": -9
+  },
+  {
+   "file": "<skill>/brand/sfx/impact.wav",
+   "t": 10.6,
+   "db": -6
+  },
+  {
+   "file": "<skill>/brand/sfx/phonk_loop.wav",
+   "t": 10.6,
+   "db": -15
+  },
+  {
+   "file": "<skill>/brand/sfx/ding.wav",
+   "t": 19.45,
+   "db": -11
+  },
+  {
+   "file": "<skill>/brand/sfx/whoosh.wav",
+   "t": 10.93,
+   "db": -15
+  },
+  {
+   "file": "<skill>/brand/sfx/whoosh.wav",
+   "t": 11.309999999999999,
+   "db": -15
+  },
+  {
+   "file": "<skill>/brand/sfx/whoosh.wav",
+   "t": 11.69,
+   "db": -15
+  },
+  {
+   "file": "<skill>/brand/sfx/whoosh.wav",
+   "t": 12.069999999999999,
+   "db": -15
+  },
+  {
+   "file": "<skill>/brand/sfx/whoosh.wav",
+   "t": 12.45,
+   "db": -15
+  },
+  {
+   "file": "<skill>/brand/sfx/whoosh.wav",
+   "t": 12.83,
+   "db": -15
+  },
+  {
+   "file": "<skill>/brand/sfx/whoosh.wav",
+   "t": 13.209999999999999,
+   "db": -15
+  },
+  {
+   "file": "<skill>/brand/sfx/whoosh.wav",
+   "t": 13.59,
+   "db": -15
+  },
+  {
+   "file": "<skill>/brand/sfx/whoosh.wav",
+   "t": 13.969999999999999,
+   "db": -15
+  }
+ ],
+ "voice": [
+  {
+   "file": "vo/full.wav",
+   "t": 0,
+   "caption": false
+  }
+ ],
+ "ambience_db": -60,
+ "voice_db": 3
+}

@@ -46,6 +46,9 @@ def main():
             except urllib.error.HTTPError as e:
                 last = f"{m}: HTTP {e.code} {e.read()[:300].decode(errors='ignore')}"
                 print("…", last)
+                if e.code in (429, 500, 503) and attempt < 3:  # busy: wait and retry the same model
+                    __import__("time").sleep(20 * (attempt + 1))
+                    continue
                 break
             secs = len(pcm) / 2 / rate
             if secs <= max_s:

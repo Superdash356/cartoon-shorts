@@ -20,7 +20,8 @@ def main():
     data = base64.b64encode(open(vid, "rb").read()).decode()
     body = {"contents": [{"parts": [{"inline_data": {"mime_type": "video/mp4", "data": data}}, {"text": PROMPT}]}],
             "generationConfig": {"temperature": 0.2}}
-    for model in ["gemini-3.8-flash", "gemini-3.5-flash-lite"]:
+    import time
+    for model in ["gemini-3.8-flash", "gemini-3.5-flash-lite"] * 3:  # busy (503) is common: cycle with backoff
         req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                                      data=json.dumps(body).encode(), method="POST",
                                      headers={"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_KEY"]})
@@ -32,6 +33,7 @@ def main():
             return
         except urllib.error.HTTPError as e:
             print("…", model, e.code, e.read()[:200])
+            time.sleep(20)
         except (TimeoutError, OSError) as e:
             print("…", model, "timeout/network", e)
     sys.exit("all models failed")

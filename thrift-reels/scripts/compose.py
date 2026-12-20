@@ -216,17 +216,19 @@ REG = os.path.join(FONTS, "Inter_400Regular.ttf")
 SEMI = os.path.join(FONTS, "Inter_600SemiBold.ttf")
 
 
-def lens_scan_png(label="Looking up…"):
-    """Native-looking visual look-up: thin white corner brackets + frosted pill. No brand colours."""
+def lens_scan_png(label="Looking up…", box=None, pill_top=False):
+    """Native-looking visual look-up: thin white corner brackets + frosted pill. No brand colours.
+    box=[x0,y0,x1,y1] moves the brackets onto the item; pill_top puts the pill above them (keeps the caption spot free)."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    x0, y0, x1, y1, a, wd = 190, 560, 890, 1360, 90, 9
+    x0, y0, x1, y1 = box or (190, 560, 890, 1360)
+    a, wd = 90, 9
     for (x, y, dx, dy) in [(x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)]:
         d.line([(x, y), (x + dx * a, y)], fill=(255, 255, 255, 235), width=wd)
         d.line([(x, y), (x, y + dy * a)], fill=(255, 255, 255, 235), width=wd)
     f = ImageFont.truetype(SEMI, 40)
     tw = measure(d, label, f)
-    px, py = (W - tw) / 2 - 36, y1 + 60
+    px, py = (W - tw) / 2 - 36, (y0 - 120 if pill_top else y1 + 60)
     d.rounded_rectangle([px, py, px + tw + 72, py + 84], radius=42, fill=(30, 30, 32, 190))
     d.text((px + 36, py + 42), label, font=f, fill=(255, 255, 255, 255), anchor="lm")
     p = tempfile.mktemp(suffix=".png")
@@ -234,11 +236,10 @@ def lens_scan_png(label="Looking up…"):
     return p
 
 
-def lens_scanline_png():
+def lens_scanline_png(x0=205, x1=875):
     """Soft glowing white scan line spanning the bracket box (animated by the overlay's y)."""
     img = Image.new("RGBA", (W, 90), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    x0, x1 = 205, 875
     for k, a in [(30, 18), (18, 40), (9, 90), (3, 255)]:  # glow layers, outer to core
         d.rounded_rectangle([x0, 45 - k, x1, 45 + k], radius=k, fill=(255, 255, 255, a))
     # thin "sweep" band above the line, fading upward
@@ -250,9 +251,24 @@ def lens_scanline_png():
 
 
 def lens_sheet_png(card, hidden):
-    """iOS-style white bottom sheet with the estimate (plain system look, no app theme)."""
+    """iOS-style white bottom sheet with the estimate (plain system look, no app theme).
+    With card_box=[x,y,w,h] it is instead a compact result card in that spot (e.g. exactly over the caption plate)."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
+    if card.get("card_box"):
+        x, y, w, h = card["card_box"]
+        x, y, w, h = x - 8, y - 8, w + 16, h + 16
+        d.rounded_rectangle([x, y, x + w, y + h], radius=40, fill=(255, 255, 255, 250))
+        cx = x + 44
+        d.text((cx, y + 40), card.get("label", "Estimated resale value"), font=ImageFont.truetype(SEMI, 30),
+               fill=(110, 110, 118, 255), anchor="lm")
+        val = "$???" if hidden else card["value"]
+        d.text((cx - 3, y + h * 0.50), val, font=ImageFont.truetype(BOLD, 100), fill=(17, 17, 17, 255), anchor="lm")
+        name = card["name"] + (f" · {card['sub']}" if card.get("sub") and len(card["name"] + card["sub"]) < 40 else "")
+        d.text((cx, y + h - 42), name, font=ImageFont.truetype(SEMI, 32), fill=(70, 70, 78, 255), anchor="lm")
+        p = tempfile.mktemp(suffix=".png")
+        img.save(p, compress_level=1)
+        return p
     sh = card.get("height", 470)
     top = H - sh
     d.rounded_rectangle([0, top, W, H + 60], radius=56, fill=(255, 255, 255, 248))
@@ -304,18 +320,23 @@ def clip_overlays(seg, dur):
     ln = seg.get("lens")
     if ln:
         st = ln.get("sheet_at", 0.9)
-        ov.append((lens_scan_png(ln.get("scan_label", "Looking up…")), f"overlay=0:0:enable='lt(t,{st})'"))
+        sb = ln.get("scan_box") or [190, 560, 890, 1360]
+        ov.append((lens_scan_png(ln.get("scan_label", "Looking up…"), sb, ln.get("pill_top", False)), f"overlay=0:0:enable='lt(t,{st})'"))
         per = ln.get("scan_period", 0.7)  # line sweeps the bracket box top -> bottom, repeating
-        ov.append((lens_scanline_png(), f"overlay=0:'560-45+mod(t,{per})/{per}*800':enable='lt(t,{st})'"))
+        ov.append((lens_scanline_png(sb[0] + 15, sb[2] - 15), f"overlay=0:'{sb[1]}-45+mod(t,{per})/{per}*{sb[3] - sb[1]}':enable='lt(t,{st})'"))
         if ln.get("banner"):  # funnel: App Store GET banner only on the payoff lens, sliding in at banner_at
             bn = os.environ.get("SFW_BANNER", os.path.join(SKILL, "brand", "appstore_banner.png"))
             ba = ln.get("banner_at", ln.get("reveal_at", st))
             ov.append((bn, f"overlay=(W-w)/2:'min(64,-220+(t-{ba})/0.25*284)':enable='gte(t,{ba})'"))
-        slide = f"overlay=0:'if(lt(t,{st}),H,max(0,H*(1-(t-{st})/0.22)))'"
+        slide = (f"overlay=0:0:enable='gte(t,{st})'" if ln.get("card_box")  # compact card pops in place
+                 else f"overlay=0:'if(lt(t,{st}),H,max(0,H*(1-(t-{st})/0.22)))'")
         ra = ln.get("reveal_at")
         if ln.get("hidden") or ra is not None:
             ra = ra if ra is not None else dur + 1
-            ov.append((lens_sheet_png(ln, True), slide + f":enable='lt(t,{ra})'"))
+            if ln.get("card_box"):
+                ov.append((lens_sheet_png(ln, True), f"overlay=0:0:enable='between(t,{st},{ra})'"))
+            else:
+                ov.append((lens_sheet_png(ln, True), slide + f":enable='lt(t,{ra})'"))
             if ra < dur:
                 ov.append((lens_sheet_png(ln, False), f"overlay=0:0:enable='gte(t,{ra})'"))
         else:

@@ -67,6 +67,10 @@ def main():
         trip = [(segs[i], float(segs[i + 1]), float(segs[i + 2])) for i in range(0, len(segs), 3)]
         for cid, t0, t1 in trip:  # check everything first, then write
             c = C[cid]
+            if c.get("status") in ("reference", "bad") or (c.get("status") == "retired" and not any(u["reel"] == reel for u in c["used"])):
+                sys.exit(f"{cid} is {c['status']}: use its idea or memes, never its footage")
+            if c.get("one_use") and any(u["reel"] != reel for u in c["used"]):
+                sys.exit(f"{cid} is a downloaded video and was already used in a reel")
             if t1 > c["duration"] + 0.05 or t0 < 0 or t1 <= t0:
                 sys.exit(f"bad range {cid} {t0}-{t1} (duration {c['duration']})")
             for u in c["used"]:
@@ -78,6 +82,8 @@ def main():
                     sys.exit(f"OVERLAP inside this reel: {cid} {t0}-{t1} vs {x}-{y}")
         for cid, t0, t1 in trip:
             C[cid]["used"].append({"reel": reel, "t0": t0, "t1": t1})
+            if C[cid].get("one_use"):  # downloaded videos: footage goes into one story, then only its idea/memes
+                C[cid]["status"] = "retired"
         lib["reels"][reel] = {"date": datetime.date.today().isoformat(),
                               "segments": [[c, t0, t1] for c, t0, t1 in trip]}
         save(p, lib)

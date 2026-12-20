@@ -500,7 +500,7 @@ def main(spec_path, out_path):
         t0 = 0.0
         for sg in spec["segments"]:
             ln = sg.get("lens")
-            if ln and os.path.exists(ching):
+            if ln and not ln.get("no_ching") and os.path.exists(ching):  # no_ching: a disappointing first scan
                 hid = ln.get("hidden") or ln.get("reveal_at") is not None
                 ra = ln.get("reveal_at")
                 if not hid:

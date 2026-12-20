@@ -186,12 +186,27 @@ def plate_png(plate):
     x, y, w, h = x - pad, y - pad, w + 2 * pad, h + 2 * pad
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([x, y, x + w, y + h], radius=min(28, h // 4), fill=(255, 255, 255, 255))
-    f, lines, lh = fit_text(d, plate["text"], w - 60, h - 30, start=plate.get("max_size", 76))
+    if plate.get("style") == "meme":  # TikTok-native meme caption: no box, white with dark outline, centred on box
+        cx, cy = x + w / 2, y + h / 2
+        f, lines, lh = fit_text(d, plate["text"], 940, 260, start=plate.get("max_size", 64))
+        ty = cy - len(lines) * lh / 2 + lh * 0.08
+        for i, l in enumerate(lines):
+            lw = measure(d, l, f)
+            draw_rich(img, d, (cx - lw / 2 if lw < 980 else (W - lw) / 2, ty + i * lh), l, f, fill=(255, 255, 255, 255),
+                      stroke_width=5, stroke_fill=(0, 0, 0, 230))
+        p = tempfile.mktemp(suffix=".png")
+        img.save(p, compress_level=1)
+        return p
+    dark = plate.get("style") == "bar"  # meme caption: black bar, white text (covers a meme's own caption)
+    if dark:  # bar spans the meme's full width so it reads as a classic meme strip, not a sticker
+        x, w = 0, W
+    d.rounded_rectangle([x, y, x + w, y + h], radius=0 if dark else min(28, h // 4),
+                        fill=(0, 0, 0, 255) if dark else (255, 255, 255, 255))
+    f, lines, lh = fit_text(d, plate["text"], w - 80, h - 24, start=plate.get("max_size", 84 if dark else 76))
     ty = y + (h - len(lines) * lh) / 2 + lh * 0.08
     for i, l in enumerate(lines):
         lw = measure(d, l, f)
-        draw_rich(img, d, (x + (w - lw) / 2, ty + i * lh), l, f, fill=(0, 0, 0, 255))
+        draw_rich(img, d, (x + (w - lw) / 2, ty + i * lh), l, f, fill=(255, 255, 255, 255) if dark else (0, 0, 0, 255))
     p = tempfile.mktemp(suffix=".png")
     img.save(p, compress_level=1)
     return p
@@ -334,7 +349,30 @@ def sticker_png(st):
     return p
 
 
+MEME_DIR = os.environ.get("SFW_MEMES", os.path.join(SKILL, "brand", "memes"))
+
+
+def expand_meme(seg):
+    """{type: meme, meme: id, dur, start?, caption?, audio_db?} -> clip segment on the library file.
+    Keeps the meme's own sound (boosted over the quiet ambience), covers its burned caption with ours."""
+    lib = {m["id"]: m for m in json.load(open(os.path.join(MEME_DIR, "memes.json")))}
+    m = lib.get(seg["meme"]) or SystemExit(f"meme {seg['meme']} not in library")
+    if isinstance(m, SystemExit):
+        raise m
+    st = seg.get("start", 0)
+    c = dict(seg, type="clip", src=os.path.join(MEME_DIR, m["file"]), start=st,
+             src_dur=max(0.1, m["duration"] - st), audio_db=seg.get("audio_db", 11))
+    cap = seg.get("caption")
+    if cap:  # library memes are pre-cleaned (their caption inpainted out): ours goes where theirs was
+        boxes = m.get("caption_boxes") or [{"box": [60, 895, 960, 135]}]
+        c["plate"] = [{"box": boxes[0]["box"], "text": cap, "style": seg.get("caption_style", "meme")}] + list(seg.get("plate") or [])
+    c.pop("caption", None)
+    return c
+
+
 def segment(seg, base, out, i):
+    if seg["type"] == "meme":
+        seg = expand_meme(seg)
     dur = seg["dur"]
     src = os.path.join(base, seg["src"])
     vf = clip_vf(seg)
@@ -399,7 +437,7 @@ def segment(seg, base, out, i):
             return
         run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(seg.get("start", 0)), "-t", str(min(dur * speed, seg.get("src_dur", 1e9))), "-i", src,
              "-f", "lavfi", "-t", str(dur), "-i", "anullsrc=r=48000:cl=stereo", *ov_in,
-             "-filter_complex", vchain + ";[0:a]aresample=48000,aformat=channel_layouts=stereo,apad[a0];[1:a][a0]amix=2:duration=first:normalize=0[a]",
+             "-filter_complex", vchain + f";[0:a]aresample=48000,aformat=channel_layouts=stereo,volume={seg.get('audio_db', 0)}dB,apad[a0];[1:a][a0]amix=2:duration=first:normalize=0[a]",
              "-map", "[v]", "-map", "[a]", "-t", str(dur), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
              "-c:a", "aac", "-ar", "48000", out])
     elif seg["type"] == "app":  # blurred, darkened clip behind a transparent app overlay

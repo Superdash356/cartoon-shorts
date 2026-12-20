@@ -2,7 +2,7 @@
  "segments": [
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 0.0,
    "dur": 1.0,
    "speed": 0.9,
@@ -11,7 +11,7 @@
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 2.0,
    "dur": 1.4,
    "src_dur": 1.4,
@@ -19,7 +19,7 @@
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 0.95,
    "dur": 1.9,
    "speed": 0.6,
@@ -32,9 +32,9 @@
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 5.75,
-   "dur": 1.3,
+   "dur": 0.65,
    "speed": 0.6,
    "src_dur": 0.7,
    "zoom": 2.2,
@@ -45,27 +45,32 @@
    "punch": 0.5
   },
   {
-   "type": "clip",
-   "src": "clips/MAIN.mp4",
-   "start": 3.6,
-   "dur": 1.6,
-   "src_dur": 0.04,
-   "deepfry": true,
-   "shake": 14,
-   "zoom": 1.12,
-   "stickers": [
-    {
-     "emoji": "1F47B",
-     "x": 760,
-     "y": 640,
-     "size": 400,
-     "rot": -12
-    }
-   ]
+   "type": "meme",
+   "meme": "durag_shocked",
+   "dur": 0.65,
+   "caption": "$20?? 💀",
+   "start": 0.1
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
+   "start": 3.6,
+   "dur": 0.75,
+   "src_dur": 0.04,
+   "deepfry": true,
+   "shake": 14,
+   "zoom": 1.12
+  },
+  {
+   "type": "meme",
+   "meme": "staring_face",
+   "dur": 0.85,
+   "caption": "it's staring at me 😭",
+   "start": 0.2
+  },
+  {
+   "type": "clip",
+   "src": "clips/main2.mp4",
    "start": 6.85,
    "dur": 1.6,
    "speed": 0.5,
@@ -78,102 +83,99 @@
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 9.0,
-   "dur": 1.8,
+   "dur": 1.0,
    "speed": 0.5,
    "src_dur": 0.3,
    "lens": {
     "name": "Silverplate coffee pot",
     "value": "$???",
-    "sub": "Heavy tarnish \u00b7 sold as is",
+    "sub": "Heavy tarnish · sold as is",
     "sheet_at": 0.05,
     "hidden": true
-   },
-   "stickers": [
-    {
-     "emoji": "1F922",
-     "x": 790,
-     "y": 560,
-     "size": 330,
-     "rot": 8,
-     "t0": 0.4
-    }
-   ]
+   }
+  },
+  {
+   "type": "meme",
+   "meme": "nose_pinch",
+   "dur": 0.8,
+   "caption": "sold as is 💀",
+   "start": 0.15
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 9.6,
    "dur": 0.38,
    "src_dur": 0.38
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 11.6,
    "dur": 0.38,
    "src_dur": 0.38
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 17.3,
    "dur": 0.38,
    "src_dur": 0.38
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 18.4,
    "dur": 0.38,
    "src_dur": 0.38
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 22.4,
    "dur": 0.38,
    "src_dur": 0.38
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 26.0,
    "dur": 0.38,
    "src_dur": 0.38
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 37.2,
    "dur": 0.38,
    "src_dur": 0.38
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 39.3,
    "dur": 0.38,
    "src_dur": 0.38
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 48.8,
    "dur": 0.38,
    "src_dur": 0.38
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 60.4,
    "dur": 0.38,
    "src_dur": 0.38
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 64.0,
    "dur": 2.6,
    "speed": 0.62,
@@ -181,43 +183,30 @@
    "punch": 0.15,
    "lens": {
     "name": "Silverplate coffee pot",
-    "value": "$45\u201390",
-    "sub": "Polished \u00b7 ornate silverplate",
+    "value": "$45–90",
+    "sub": "Polished · ornate silverplate",
     "sheet_at": 0.3,
     "reveal_at": 0.85,
     "banner": true
-   },
-   "stickers": [
-    {
-     "emoji": "1F911",
-     "x": 820,
-     "y": 560,
-     "size": 320,
-     "rot": -8,
-     "t0": 0.9
-    }
-   ]
+   }
+  },
+  {
+   "type": "meme",
+   "meme": "speed_hands_mouth",
+   "dur": 1.0,
+   "caption": "NINETY DOLLARS?! 😭",
+   "start": 0.3
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
-   "start": 67.0,
-   "dur": 2.4,
-   "src_dur": 2.4,
-   "stickers": [
-    {
-     "emoji": "2615",
-     "x": 830,
-     "y": 1180,
-     "size": 260,
-     "rot": 10,
-     "t0": 0.9
-    }
-   ]
+   "src": "clips/main2.mp4",
+   "start": 67.6,
+   "dur": 1.4,
+   "src_dur": 1.8
   },
   {
    "type": "clip",
-   "src": "clips/MAIN.mp4",
+   "src": "clips/main2.mp4",
    "start": 69.4,
    "dur": 3.2,
    "src_dur": 0.6,
@@ -226,16 +215,16 @@
  ],
  "texts": [
   {
-   "text": "Goodwill wants $20 for this crusty teapot \ud83d\udc80",
+   "text": "Goodwill wants $20 for this crusty teapot 💀",
    "t0": 0,
    "t1": 4.3,
    "y": 0.17,
    "style": "caption"
   },
   {
-   "text": "$20.00 \ud83d\udc80",
+   "text": "$20.00 💀",
    "t0": 4.45,
-   "t1": 5.6,
+   "t1": 4.95,
    "y": 0.32,
    "style": "caption"
   },
@@ -261,14 +250,14 @@
    "style": "caption"
   },
   {
-   "text": "glow up time \u2728",
+   "text": "glow up time ✨",
    "t0": 10.799999999999999,
    "t1": 12.8,
    "y": 0.17,
    "style": "caption"
   },
   {
-   "text": "scan it again\u2026",
+   "text": "scan it again…",
    "t0": 12.899999999999999,
    "t1": 15.0,
    "y": 0.17,
@@ -282,7 +271,7 @@
    "style": "caption"
   },
   {
-   "text": "Download Scan For Worth \u00b7 free to try \ud83d\udd0d",
+   "text": "Download Scan For Worth · free to try 🔍",
    "t0": 19.4,
    "t1": 22.600000000000005,
    "y": 0.74,
@@ -291,89 +280,99 @@
  ],
  "sfx": [
   {
-   "file": "<skill>/brand/sfx/whoosh.wav",
+   "file": "brand/sfx/whoosh.wav",
    "t": 0.0,
    "db": -8
   },
   {
-   "file": "<skill>/brand/sfx/whoosh.wav",
+   "file": "brand/sfx/whoosh.wav",
    "t": 2.3,
    "db": -11
   },
   {
-   "file": "<skill>/brand/sfx/vine_boom.wav",
+   "file": "brand/sfx/vine_boom.wav",
    "t": 4.55,
    "db": -3
   },
   {
-   "file": "<skill>/brand/sfx/record_scratch.wav",
+   "file": "brand/sfx/record_scratch.wav",
    "t": 5.6,
    "db": -6
   },
   {
-   "file": "<skill>/brand/sfx/gross_buzz.wav",
-   "t": 9.200000000000001,
-   "db": -9
-  },
-  {
-   "file": "<skill>/brand/sfx/impact.wav",
+   "file": "brand/sfx/impact.wav",
    "t": 10.6,
    "db": -6
   },
   {
-   "file": "<skill>/brand/sfx/phonk_loop.wav",
+   "file": "brand/sfx/phonk_loop.wav",
    "t": 10.6,
    "db": -15
   },
   {
-   "file": "<skill>/brand/sfx/ding.wav",
+   "file": "brand/sfx/ding.wav",
    "t": 19.45,
    "db": -11
   },
   {
-   "file": "<skill>/brand/sfx/whoosh.wav",
+   "file": "brand/sfx/whoosh.wav",
    "t": 10.93,
    "db": -15
   },
   {
-   "file": "<skill>/brand/sfx/whoosh.wav",
+   "file": "brand/sfx/whoosh.wav",
    "t": 11.309999999999999,
    "db": -15
   },
   {
-   "file": "<skill>/brand/sfx/whoosh.wav",
+   "file": "brand/sfx/whoosh.wav",
    "t": 11.69,
    "db": -15
   },
   {
-   "file": "<skill>/brand/sfx/whoosh.wav",
+   "file": "brand/sfx/whoosh.wav",
    "t": 12.069999999999999,
    "db": -15
   },
   {
-   "file": "<skill>/brand/sfx/whoosh.wav",
+   "file": "brand/sfx/whoosh.wav",
    "t": 12.45,
    "db": -15
   },
   {
-   "file": "<skill>/brand/sfx/whoosh.wav",
+   "file": "brand/sfx/whoosh.wav",
    "t": 12.83,
    "db": -15
   },
   {
-   "file": "<skill>/brand/sfx/whoosh.wav",
+   "file": "brand/sfx/whoosh.wav",
    "t": 13.209999999999999,
    "db": -15
   },
   {
-   "file": "<skill>/brand/sfx/whoosh.wav",
+   "file": "brand/sfx/whoosh.wav",
    "t": 13.59,
    "db": -15
   },
   {
-   "file": "<skill>/brand/sfx/whoosh.wav",
+   "file": "brand/sfx/whoosh.wav",
    "t": 13.969999999999999,
    "db": -15
+  },
+  {
+   "file": "brand/sfx/impact.wav",
+   "t": 4.95,
+   "db": -8
+  },
+  {
+   "file": "brand/sfx/record_scratch.wav",
+   "t": 9.8,
+   "db": -9
+  },
+  {
+   "file": "brand/sfx/vine_boom.wav",
+   "t": 17.0,
+   "db": -6
   }
  ],
  "voice": [

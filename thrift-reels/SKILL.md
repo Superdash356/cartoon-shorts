@@ -11,6 +11,7 @@ on Instagram persona **@miafinds.it** (Mia Collins, labelled AI creator, US audi
 
 When the user calls this skill with clips, start immediately. Don't ask what to do.
 Read `references/formats.md` (curiosity + retention rules) and `references/meme_style.md` (current best style) before planning and `references/voice.md` before the voice step.
+Reaction cutaways = real memes from `brand/memes/` (`type: "meme"` segments, always with a caption). Never emoji stickers.
 
 ## 0. Setup (each new workspace)
 ```bash

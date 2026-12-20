@@ -35,3 +35,25 @@ Female Mia (Leda) stays for the price-verdict format.
 - `stickers: [{emoji:"1F47B", x, y, size, rot, t0, t1}]` (PNG from brand/emoji_big; add more with make_emoji.py).
 - `banner_at: t` App Store banner on a plain clip (end card). Spec-level `sfx: [{file, t, db}]`.
 - Emoji ZWJ sequences (😮‍💨, 🏃‍♂️) don't render inside captions: use them as stickers or pick a single emoji.
+
+## Real meme library (v5) — use these, not emoji stickers
+The user rejected emoji stickers as "cheap". Reaction cutaways now come from `brand/memes/` (18 real meme inserts
+cut from the reference reels, captions inpainted out, original meme audio kept). Index: `brand/memes/memes.json`
+(id, duration, mood tags, `use`, `real_person`, `caption_boxes`). Contact sheet: run `scripts/make_meme_library.py`.
+
+Spec: `{"type": "meme", "meme": "speed_hands_mouth", "dur": 1.0, "start": 0.3, "caption": "NINETY DOLLARS?! 😭"}`
+- ALWAYS give a `caption`: it sits exactly where the meme's own caption was (TikTok-native white text, dark outline),
+  and it hides any inpainting residue. Style override: `caption_style: "bar"` (black strip) — avoid over faces.
+- Meme audio is boosted +11 dB over the quiet ambience (`audio_db` to change). Add an impact / vine boom / record
+  scratch on the cut in.
+- 0.6–1.2 s per meme. One meme per beat: price-shock → shock meme, gross/flaw → nose_pinch / beanie_what,
+  reveal → speed_hands_mouth / durag_shocked, win → gosling_water / speed_dance / usher_dance, ending question → hold_up_woman.
+- Swap a slice of an existing shot for the meme so the total length (and voice sync) stays the same.
+- Never reuse the same meme twice in a reel; rotate across reels (log in library.json notes).
+- Adding memes: put new reference reels in refs/, find cuts with `ffmpeg -vf scdet`, add entries to a manifest,
+  `make_meme_library.py manifest.json brand/memes`, then `clean_meme.py` each file with its caption box.
+
+Risk note: 16 of 18 show real people (celebrities/streamers) from copyrighted footage (`real_person: true`). In a paid
+app promo this can bring copyright claims or likeness complaints; memes on TikTok/IG are widely tolerated but not safe.
+`hollow_emoji` and `creepy_eyes` are the two without a real person.
+The meme files are NOT committed to the public GitHub repo (same rule as footage); they ship in the .skill package.

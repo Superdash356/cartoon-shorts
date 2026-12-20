@@ -1,0 +1,498 @@
+[
+ {
+  "id": "staring_face",
+  "src": "ref1_xbox.mp4",
+  "t0": 5.62,
+  "t1": 7.0,
+  "what": "hyper-real man staring dead into camera, dark",
+  "mood": [
+   "disbelief",
+   "price-shock",
+   "silent stare"
+  ],
+  "use": "right after a price tag reveal",
+  "real_person": true,
+  "file": "staring_face.mp4",
+  "duration": 1.38,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 1.48,
+    "box": [
+     313,
+     898,
+     454,
+     115
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hollow_emoji",
+  "src": "ref1_xbox.mp4",
+  "t0": 7.08,
+  "t1": 8.98,
+  "what": "low-poly yellow emoji with hollow eyes in spotlight",
+  "mood": [
+   "confused",
+   "eerie"
+  ],
+  "use": "'for THIS?' follow-up beat",
+  "real_person": false,
+  "file": "hollow_emoji.mp4",
+  "duration": 1.9,
+  "caption_boxes": [
+   {
+    "t0": 0.18,
+    "t1": 1.82,
+    "box": [
+     154,
+     898,
+     772,
+     127
+    ]
+   }
+  ]
+ },
+ {
+  "id": "beanie_what",
+  "src": "ref1_xbox.mp4",
+  "t0": 15.36,
+  "t1": 16.62,
+  "what": "streamer in black beanie staring in horror",
+  "mood": [
+   "what is that",
+   "disgust",
+   "shock"
+  ],
+  "use": "seeing something gross or a crazy price",
+  "real_person": true,
+  "file": "beanie_what.mp4",
+  "duration": 1.26,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 1.48,
+    "box": [
+     148,
+     895,
+     556,
+     112
+    ]
+   }
+  ]
+ },
+ {
+  "id": "crying_bucket_hat",
+  "src": "ref1_xbox.mp4",
+  "t0": 21.8,
+  "t1": 22.95,
+  "what": "guy in bucket hat screaming/crying",
+  "mood": [
+   "outrage",
+   "pain"
+  ],
+  "use": "absurd price",
+  "real_person": true,
+  "file": "crying_bucket_hat.mp4",
+  "duration": 1.15,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 1.15,
+    "box": [
+     60,
+     895,
+     960,
+     135
+    ]
+   }
+  ]
+ },
+ {
+  "id": "praying_bw",
+  "src": "ref1_xbox.mp4",
+  "t0": 23.0,
+  "t1": 24.95,
+  "what": "B&W man looking up to the sky, hands clasped",
+  "mood": [
+   "despair",
+   "pray"
+  ],
+  "use": "after the outrage, escalation",
+  "real_person": true,
+  "file": "praying_bw.mp4",
+  "duration": 1.95,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 1.82,
+    "box": [
+     193,
+     895,
+     694,
+     112
+    ]
+   }
+  ]
+ },
+ {
+  "id": "speed_yelling",
+  "src": "ref1_xbox.mp4",
+  "t0": 32.23,
+  "t1": 34.33,
+  "what": "IShowSpeed yelling at super chat",
+  "mood": [
+   "rage",
+   "hype",
+   "who is paying"
+  ],
+  "use": "punchline / 'who is buying this'",
+  "real_person": true,
+  "file": "speed_yelling.mp4",
+  "duration": 2.1,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 2.15,
+    "box": [
+     103,
+     856,
+     874,
+     202
+    ]
+   }
+  ]
+ },
+ {
+  "id": "running_away",
+  "src": "ref1_xbox.mp4",
+  "t0": 34.4,
+  "t1": 37.2,
+  "what": "person sprinting away in a parking garage (CCTV feel)",
+  "mood": [
+   "escape",
+   "leaving",
+   "exit"
+  ],
+  "use": "ending: leaving the store",
+  "real_person": true,
+  "file": "running_away.mp4",
+  "duration": 2.8,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 2.82,
+    "box": [
+     94,
+     859,
+     790,
+     196
+    ]
+   }
+  ]
+ },
+ {
+  "id": "peek_wall",
+  "src": "ref2_ps5.mp4",
+  "t0": 5.16,
+  "t1": 6.35,
+  "what": "guy cautiously peeking around a wall (DDG)",
+  "mood": [
+   "suspicious",
+   "sneaky"
+  ],
+  "use": "spotting a deal / 'they're taxing this'",
+  "real_person": true,
+  "file": "peek_wall.mp4",
+  "duration": 1.19,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 1.19,
+    "box": [
+     60,
+     895,
+     960,
+     135
+    ]
+   }
+  ]
+ },
+ {
+  "id": "creepy_eyes",
+  "src": "ref2_ps5.mp4",
+  "t0": 10.0,
+  "t1": 11.6,
+  "what": "B&W hyper-real cartoon face with huge eyes",
+  "mood": [
+   "stunned",
+   "silent",
+   "7 bones..."
+  ],
+  "use": "after a surprisingly LOW price",
+  "real_person": false,
+  "file": "creepy_eyes.mp4",
+  "duration": 1.6,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 1.82,
+    "box": [
+     349,
+     901,
+     379,
+     112
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lebron_confused",
+  "src": "ref2_ps5.mp4",
+  "t0": 11.95,
+  "t1": 13.4,
+  "what": "B&W LeBron looking confused at press conference",
+  "mood": [
+   "confused",
+   "why so cheap"
+  ],
+  "use": "'why is it so cheap?'",
+  "real_person": true,
+  "file": "lebron_confused.mp4",
+  "duration": 1.45,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 1.48,
+    "box": [
+     163,
+     898,
+     745,
+     130
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nose_pinch",
+  "src": "ref2_ps5.mp4",
+  "t0": 16.52,
+  "t1": 17.6,
+  "what": "man pinching nose / covering mouth, holding back",
+  "mood": [
+   "gross",
+   "sold as is",
+   "trying not to laugh"
+  ],
+  "use": "dirty item / flaw reveal",
+  "real_person": true,
+  "file": "nose_pinch.mp4",
+  "duration": 1.08,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 1.08,
+    "box": [
+     60,
+     895,
+     960,
+     135
+    ]
+   }
+  ]
+ },
+ {
+  "id": "speed_dance",
+  "src": "ref2_ps5.mp4",
+  "t0": 17.8,
+  "t1": 19.65,
+  "what": "IShowSpeed dancing in white tracksuit",
+  "mood": [
+   "happy",
+   "just how I like it",
+   "celebrate"
+  ],
+  "use": "turning the flaw into a win",
+  "real_person": true,
+  "file": "speed_dance.mp4",
+  "duration": 1.85,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 1.82,
+    "box": [
+     124,
+     901,
+     679,
+     121
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gosling_water",
+  "src": "ref2_ps5.mp4",
+  "t0": 23.7,
+  "t1": 25.13,
+  "what": "Ryan Gosling smoothly gliding on water",
+  "mood": [
+   "winning",
+   "smooth",
+   "rich"
+  ],
+  "use": "after a big value reveal",
+  "real_person": true,
+  "file": "gosling_water.mp4",
+  "duration": 1.43,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 1.43,
+    "box": [
+     60,
+     895,
+     960,
+     135
+    ]
+   }
+  ]
+ },
+ {
+  "id": "usher_dance",
+  "src": "ref2_ps5.mp4",
+  "t0": 25.2,
+  "t1": 28.3,
+  "what": "Usher music-video dance in front of a classic car",
+  "mood": [
+   "celebrate",
+   "we eating good"
+  ],
+  "use": "ending celebration",
+  "real_person": true,
+  "file": "usher_dance.mp4",
+  "duration": 3.1,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 3.15,
+    "box": [
+     91,
+     817,
+     901,
+     199
+    ]
+   }
+  ]
+ },
+ {
+  "id": "durag_shocked",
+  "src": "ref3_whobuying.mp4",
+  "t0": 6.0,
+  "t1": 6.9,
+  "what": "streamer in durag, eyes bugging out",
+  "mood": [
+   "shock",
+   "price-shock"
+  ],
+  "use": "instant reaction to the tag",
+  "real_person": true,
+  "file": "durag_shocked.mp4",
+  "duration": 0.9,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 0.9,
+    "box": [
+     60,
+     895,
+     960,
+     135
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lebron_lookup",
+  "src": "ref3_whobuying.mp4",
+  "t0": 6.96,
+  "t1": 8.03,
+  "what": "LeBron looking up, pained",
+  "mood": [
+   "disbelief",
+   "pain"
+  ],
+  "use": "second beat of price shock",
+  "real_person": true,
+  "file": "lebron_lookup.mp4",
+  "duration": 1.07,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 1.07,
+    "box": [
+     60,
+     895,
+     960,
+     135
+    ]
+   }
+  ]
+ },
+ {
+  "id": "speed_hands_mouth",
+  "src": "ref3_whobuying.mp4",
+  "t0": 8.1,
+  "t1": 9.85,
+  "what": "B&W IShowSpeed hands over mouth, shocked",
+  "mood": [
+   "omg",
+   "no way",
+   "shock"
+  ],
+  "use": "big reveal reaction",
+  "real_person": true,
+  "file": "speed_hands_mouth.mp4",
+  "duration": 1.75,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 1.82,
+    "box": [
+     235,
+     892,
+     607,
+     127
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hold_up_woman",
+  "src": "ref3_whobuying.mp4",
+  "t0": 12.83,
+  "t1": 15.15,
+  "what": "woman in pink tank top gesturing 'hold on / y'all picking this up or nah'",
+  "mood": [
+   "question",
+   "sassy",
+   "would you"
+  ],
+  "use": "ending question to drive comments",
+  "real_person": true,
+  "file": "hold_up_woman.mp4",
+  "duration": 2.32,
+  "caption_boxes": [
+   {
+    "t0": 0,
+    "t1": 2.48,
+    "box": [
+     73,
+     898,
+     934,
+     127
+    ]
+   }
+  ]
+ }
+]

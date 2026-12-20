@@ -41,7 +41,7 @@ def to_out(box, src_wh, small_wh):
     return [int(x * sc - ox), int(y * sc - oy), int(w * sc), int(h * sc)]
 
 
-def detect(path):
+def detect(path, static_ok=False):
     fr, src = frames(path)
     n, H0, W0_ = fr.shape[:3]
     gray = np.stack([cv2.cvtColor(f, cv2.COLOR_BGR2GRAY) for f in fr]).astype(np.float32)
@@ -53,13 +53,13 @@ def detect(path):
         g = gray[i:i + win]
         std = g.std(axis=0)
         bg_motion = float(np.median(std))
-        stable_white = white[i:i + win].all(axis=0) & (std < 4)
+        stable_white = white[i:i + win].all(axis=0) & (std < (6 if static_ok else 4))
         # sharp edges: text strokes sit next to a darker outline/shadow
         grad = cv2.morphologyEx(g[0].astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)) > 60
         m = (stable_white & cv2.dilate(grad.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)).astype(np.uint8)
         t = i / FPS
         box = None
-        if bg_motion > 5 and m.sum() > 60:
+        if (static_ok or bg_motion > 5) and m.sum() > 60:
             # glyph clusters: join letters into lines, lines into a block
             lines = cv2.dilate(m, np.ones((5, 15), np.uint8))
             cnts, _ = cv2.findContours(lines, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)

@@ -11,6 +11,7 @@ on Instagram persona **@miafinds.it** (Mia Collins, labelled AI creator, US audi
 
 When the user calls this skill with clips, start immediately. Don't ask what to do.
 Read `references/formats.md` (curiosity + retention rules) and `references/meme_style.md` (current best style) before planning and `references/voice.md` before the voice step.
+Footage with a burned-in caption (other creators' reels): cover it with ONE fixed plate in the same central spot on every shot (same box, same `max_size`), and never zoom, punch, shake or refocus those shots, because that moves the old text out from under the plate. If a shot only works zoomed, or shows other readable text or signs in the background, leave it out.
 Reaction cutaways = real memes from `brand/memes/` (`type: "meme"` segments, always with a caption). Never emoji stickers.
 
 ## 0. Setup (each new workspace)

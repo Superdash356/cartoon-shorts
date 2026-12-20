@@ -270,6 +270,19 @@ def lens_sheet_png(card, hidden):
     return p
 
 
+def zoomed_box(box, seg):
+    """Zoom/punch push a burned-in caption up and out of its spot: grow the plate to cover where it lands too."""
+    z = seg.get("zoom", 1.0) * (1 + seg.get("punch", 0))
+    if z <= 1.001:
+        return box
+    fx, fy = [v * d for v, d in zip(seg.get("focus", [0.5, 0.5]), (W, H))]
+    x, y, w, h = box
+    X0, Y0, X1, Y1 = fx + (x - fx) * z, fy + (y - fy) * z, fx + (x + w - fx) * z, fy + (y + h - fy) * z
+    X0, Y0, X1, Y1 = min(X0, x) - 14, min(Y0, y) - 14, max(X1, x + w) + 14, max(Y1, y + h) + 14
+    X0, Y0, X1, Y1 = max(20, X0), max(20, Y0), min(W - 20, X1), min(H - 20, Y1)
+    return [int(X0), int(Y0), int(X1 - X0), int(Y1 - Y0)]
+
+
 def clip_overlays(seg, dur):
     """[(png, filter-suffix-for-overlay)] for plates and lens on a clip segment."""
     ov = []
@@ -278,6 +291,8 @@ def clip_overlays(seg, dur):
         plates = [plates]
     for pl in plates:
         t0, t1 = pl.get("t0", 0), pl.get("t1", dur + 1)
+        if pl.get("style") not in ("meme",) and pl.get("follow_zoom", True):
+            pl = dict(pl, box=zoomed_box(pl["box"], seg))
         ov.append((plate_png(pl), f"overlay=0:0:enable='between(t,{t0},{t1})'"))
     for st in seg.get("stickers", []):  # meme emoji: pops in at t0 with a tiny scale bounce
         t0, t1 = st.get("t0", 0), st.get("t1", dur + 1)

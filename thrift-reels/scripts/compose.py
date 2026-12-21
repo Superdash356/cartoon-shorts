@@ -316,7 +316,7 @@ def clip_overlays(seg, dur):
     if seg.get("banner_at") is not None:  # App Store GET banner on a plain clip (end card)
         bn = os.environ.get("SFW_BANNER", os.path.join(SKILL, "brand", "appstore_banner.png"))
         ba = seg["banner_at"]
-        ov.append((bn, f"overlay=(W-w)/2:'min(64,-220+(t-{ba})/0.25*284)':enable='gte(t,{ba})'"))
+        ov.append((bn, f"overlay=(W-w)/2:'min({seg.get("banner_y", 64)},-220+(t-{ba})/0.25*({seg.get("banner_y", 64)}+220))':enable='gte(t,{ba})'"))
     ln = seg.get("lens")
     if ln:
         st = ln.get("sheet_at", 0.9)
@@ -327,7 +327,7 @@ def clip_overlays(seg, dur):
         if ln.get("banner"):  # funnel: App Store GET banner only on the payoff lens, sliding in at banner_at
             bn = os.environ.get("SFW_BANNER", os.path.join(SKILL, "brand", "appstore_banner.png"))
             ba = ln.get("banner_at", ln.get("reveal_at", st))
-            ov.append((bn, f"overlay=(W-w)/2:'min(64,-220+(t-{ba})/0.25*284)':enable='gte(t,{ba})'"))
+            ov.append((bn, f"overlay=(W-w)/2:'min({seg.get("banner_y", 64)},-220+(t-{ba})/0.25*({seg.get("banner_y", 64)}+220))':enable='gte(t,{ba})'"))
         slide = (f"overlay=0:0:enable='gte(t,{st})'" if ln.get("card_box")  # compact card pops in place
                  else f"overlay=0:'if(lt(t,{st}),H,max(0,H*(1-(t-{st})/0.22)))'")
         ra = ln.get("reveal_at")

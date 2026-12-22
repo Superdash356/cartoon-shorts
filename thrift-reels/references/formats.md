@@ -15,8 +15,10 @@
    (compose trims leading silence automatically).
 2. **Never leave the footage.** No full-screen app screens, no phone mockups, no app theme colours,
    no App Store banner before the payoff. The "scan" is a **lens overlay** on the real footage:
-   thin white corner brackets, a sweeping scan line and a "Looking up…" pill, then a plain white iOS-style
-   bottom sheet with the estimate. It reads as a phone feature, not an ad. (spec: clip segment `"lens": {...}`)
+   the phone **takes a photo first** (white shutter flash + camera click at `snap_at`), the frame freezes into a
+   rounded photo card on a blurred, dimmed copy of itself, and only then do the thin white corner brackets, the
+   sweeping scan line and the "Looking up…" pill run **on that still photo**, then a plain white iOS-style
+   bottom sheet with the estimate. Never scan the live, moving video. It reads as a phone feature, not an ad. (spec: clip segment `"lens": {...}`)
    **Funnel:** the App Store GET banner (real icon) slides in only on the payoff lens, at the big reveal
    (`"banner": true` on that one lens; it appears at reveal_at). The red link-in-bio box follows in the last 3s.
    Never show the banner in the hook or on early items: it makes the reel read as a promo.
@@ -38,6 +40,11 @@
 ## Lens sheet fields
 `{"name": "Hand-carved teak heart bowl", "value": "$25–45", "sub": "Sells in ~12 days · best on Etsy",
   "label": "Estimated resale value", "sheet_at": 0.8, "hidden": true | "reveal_at": 1.6, "scan_label": "Looking up…"}`
+Photo snap (on by default): `"snap_at"` (s into the segment, default min(0.25, sheet_at/3); put it on the frame
+where the item is sharp and centred, pick `start` so it is), `"photo_scale"` (0.88), `"shutter_db"` (-6).
+`scan_box` stays in full-frame coordinates: compose maps it onto the photo card. Caption plates and `card_box`
+grow by themselves to cover the burned caption on both the live frame and the shrunk photo.
+`"snap": false` only for the old live-video scan (don't, unless asked).
 Keep `sub` short and plain. Platform only when it fits the item (Etsy, eBay, Facebook, Poshmark, Mercari, or none).
 
 ## Formats (pick from the footage, rotate)

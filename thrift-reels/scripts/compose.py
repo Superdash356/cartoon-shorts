@@ -299,9 +299,48 @@ def zoomed_box(box, seg):
     return [int(X0), int(Y0), int(X1 - X0), int(Y1 - Y0)]
 
 
+def snap_params(ln):
+    """Photo-snap lens (default): the phone 'takes a photo' at snap_at, the frame freezes into a photo
+    card (scale photo_scale) and the scanner runs on that still. "snap": false = old live-video scan."""
+    if not ln or ln.get("snap") is False:
+        return None
+    st = ln.get("sheet_at", 0.9)
+    return {"at": ln.get("snap_at", round(min(0.25, st / 3), 3)), "s": ln.get("photo_scale", 0.88)}
+
+
+def shrink_box(b, s):
+    """[x0,y0,x1,y1] mapped onto the centred photo card of scale s."""
+    return [int(W / 2 + (b[0] - W / 2) * s), int(H / 2 + (b[1] - H / 2) * s),
+            int(W / 2 + (b[2] - W / 2) * s), int(H / 2 + (b[3] - H / 2) * s)]
+
+
+def photo_pngs(s):
+    """(alpha mask for the rounded photo, white rounded border ring) for a centred photo card of scale s."""
+    pw, ph = int(W * s) // 2 * 2, int(H * s) // 2 * 2
+    m = Image.new("L", (pw, ph), 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, pw - 1, ph - 1], radius=40, fill=255)
+    ring = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    px, py, bw = (W - pw) // 2, (H - ph) // 2, 10
+    ImageDraw.Draw(ring).rounded_rectangle([px - bw, py - bw, px + pw + bw, py + ph + bw], radius=48,
+                                           outline=(255, 255, 255, 255), width=bw)
+    pm, pr = tempfile.mktemp(suffix=".png"), tempfile.mktemp(suffix=".png")
+    m.save(pm)
+    ring.save(pr, compress_level=1)
+    return pm, pr, pw, ph, px, py
+
+
+def snap_union(box, s):
+    """[x,y,w,h] grown to cover the spot both on the live frame and on the shrunk photo card."""
+    x, y, w, h = box
+    a = shrink_box([x, y, x + w, y + h], s)
+    X0, Y0, X1, Y1 = min(x, a[0]), min(y, a[1]), max(x + w, a[2]), max(y + h, a[3])
+    return [X0, Y0, X1 - X0, Y1 - Y0]
+
+
 def clip_overlays(seg, dur):
     """[(png, filter-suffix-for-overlay)] for plates and lens on a clip segment."""
     ov = []
+    sp = snap_params(seg.get("lens"))
     plates = seg.get("plate") or []
     if isinstance(plates, dict):
         plates = [plates]
@@ -309,6 +348,8 @@ def clip_overlays(seg, dur):
         t0, t1 = pl.get("t0", 0), pl.get("t1", dur + 1)
         if pl.get("style") not in ("meme",) and pl.get("follow_zoom", True):
             pl = dict(pl, box=zoomed_box(pl["box"], seg))
+            if sp and t1 > sp["at"]:  # burned caption also shrinks onto the photo card: cover both spots
+                pl = dict(pl, box=snap_union(pl["box"], sp["s"]))
         ov.append((plate_png(pl), f"overlay=0:0:enable='between(t,{t0},{t1})'"))
     for st in seg.get("stickers", []):  # meme emoji: pops in at t0 with a tiny scale bounce
         t0, t1 = st.get("t0", 0), st.get("t1", dur + 1)
@@ -320,10 +361,16 @@ def clip_overlays(seg, dur):
     ln = seg.get("lens")
     if ln:
         st = ln.get("sheet_at", 0.9)
+        if sp and ln.get("card_box"):  # result card keeps covering the (grown) caption plate
+            ln = dict(ln, card_box=snap_union(ln["card_box"], sp["s"]))
         sb = ln.get("scan_box") or [190, 560, 890, 1360]
-        ov.append((lens_scan_png(ln.get("scan_label", "Looking up…"), sb, ln.get("pill_top", False)), f"overlay=0:0:enable='lt(t,{st})'"))
+        on = f"lt(t,{st})"
+        if sp:  # scanner only on the captured photo: brackets follow the item onto the card
+            sb = shrink_box(sb, sp["s"])
+            on = f"between(t,{sp['at'] + 0.18},{st})"
+        ov.append((lens_scan_png(ln.get("scan_label", "Looking up…"), sb, ln.get("pill_top", False)), f"overlay=0:0:enable='{on}'"))
         per = ln.get("scan_period", 0.7)  # line sweeps the bracket box top -> bottom, repeating
-        ov.append((lens_scanline_png(sb[0] + 15, sb[2] - 15), f"overlay=0:'{sb[1]}-45+mod(t,{per})/{per}*{sb[3] - sb[1]}':enable='lt(t,{st})'"))
+        ov.append((lens_scanline_png(sb[0] + 15, sb[2] - 15), f"overlay=0:'{sb[1]}-45+mod(t,{per})/{per}*{sb[3] - sb[1]}':enable='{on}'"))
         if ln.get("banner"):  # funnel: App Store GET banner only on the payoff lens, sliding in at banner_at
             bn = os.environ.get("SFW_BANNER", os.path.join(SKILL, "brand", "appstore_banner.png"))
             ba = ln.get("banner_at", ln.get("reveal_at", st))
@@ -457,13 +504,28 @@ def segment(seg, base, out, i):
                            f"eq=brightness=-0.03[m{k}];[k{k}][m{k}]overlay={mx}:{my}[b{k+1}]")
                 cur = f"b{k+1}"
             vchain += f";[{cur}]null[v]"
-        ovs = clip_overlays(seg, dur)
         ov_in = []
+        sp = snap_params(seg.get("lens"))
+        if sp:  # shutter flash -> frame freezes -> shrinks to a rounded photo card on a blurred, dimmed copy
+            a = sp["at"]
+            pm, pr, pw, ph, px, py = photo_pngs(sp["s"])
+            ov_in += ["-loop", "1", "-t", str(dur), "-i", pm, "-loop", "1", "-t", str(dur), "-i", pr,
+                      "-f", "lavfi", "-t", str(dur), "-i", "color=white:s=1080x1920:r=30"]
+            vchain = vchain[: vchain.rfind("[v]")] + "[pin]"
+            vchain += (f";[pin]trim=end={max(a, 0.034)},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={dur + 1},"
+                       f"split=3[pl][pb][pf];[pb]boxblur=34:3,eq=brightness=-0.28:saturation=0.8[pbg];"
+                       f"[pf]scale={pw}:{ph},format=rgba[pf2];[2:v]format=gray,scale={pw}:{ph}[pm];[pf2][pm]alphamerge[pfr];"
+                       f"[pbg][pfr]overlay={px}:{py}[pc];[pc][3:v]overlay=0:0[pc2];"
+                       f"[pl][pc2]overlay=0:0:enable='gte(t,{a})'[pq];"
+                       f"[4:v]format=rgba,fade=t=out:st={a}:d=0.3:alpha=1[fl];"
+                       f"[pq][fl]overlay=0:0:enable='between(t,{a},{a + 0.3})'[v]")
+        ovs = clip_overlays(seg, dur)
         if ovs:
+            first = 2 + len(ov_in) // 6  # each extra input above is 6 argv items
             vchain = vchain[: vchain.rfind("[v]")] + "[o0]"
             for k, (png, f) in enumerate(ovs):
                 ov_in += ["-loop", "1", "-t", str(dur), "-i", png]
-                vchain += f";[o{k}][{k + 2}:v]{f}[o{k + 1}]"
+                vchain += f";[o{k}][{k + first}:v]{f}[o{k + 1}]"
             vchain += f";[o{len(ovs)}]null[v]"
         has_a = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
                                 "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip()
@@ -536,6 +598,10 @@ def main(spec_path, out_path):
         t0 = 0.0
         for sg in spec["segments"]:
             ln = sg.get("lens")
+            sp = snap_params(ln)
+            shutter = os.path.join(SKILL, "brand", "sfx", "shutter.wav")
+            if sp and os.path.exists(shutter):  # camera click on the photo snap
+                sfx.append({"file": shutter, "t": t0 + sp["at"], "db": ln.get("shutter_db", -6)})
             if ln and not ln.get("no_ching") and os.path.exists(ching):  # no_ching: a disappointing first scan
                 hid = ln.get("hidden") or ln.get("reveal_at") is not None
                 ra = ln.get("reveal_at")

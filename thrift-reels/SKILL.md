@@ -13,6 +13,8 @@ When the user calls this skill with clips, start immediately. Don't ask what to 
 Read `references/formats.md` (curiosity + retention rules) and `references/meme_style.md` (current best style) before planning and `references/voice.md` before the voice step.
 Footage with a burned-in caption (other creators' reels): cover it with ONE fixed plate in the same central spot on every shot (same box, same `max_size`), and never zoom, punch, shake or refocus those shots, because that moves the old text out from under the plate. If a shot only works zoomed, or shows other readable text or signs in the background, leave it out.
 Price result: when the old caption sits low, use a compact `card_box` result card in the caption spot (lens keys `card_box`, `scan_box` on the item, `pill_top`), never a tall bottom sheet that covers the item; the scanner must stay visible on the item before the reveal.
+Scan = photo snap: shutter flash + click, the frame freezes into a photo card, the scanner runs on that still (lens
+`snap_at` on a sharp, centred frame of the item; default on). Never show the scanner over moving video.
 Reaction cutaways = real memes from `brand/memes/` (`type: "meme"` segments, always with a caption). Never emoji stickers.
 
 ## 0. Setup (each new workspace)

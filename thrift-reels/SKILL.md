@@ -17,6 +17,7 @@ Scan = photo snap: shutter flash + click, the frame freezes into a photo card, t
 `snap_at` on a sharp, centred frame of the item; default on). Never show the scanner over moving video.
 **Default since 24 Dec 2026: no voiceover** (the user's choice). `"voice": []`, the captions carry the story, each caption stays up at least 0.7 s, and `scripts/make_bed.py` makes an original music bed under the SFX. Add a voice only when the user asks.
 **Ending (from the angel reel's retention: flat at about 50% to 0:13, then 33% at 0:14 and under 10% by 0:17):** viewers leave once the price is out, so the price reveal is the last shot. Tease with "guess what it's worth…", show the app name in the scan pill (`scan_label: "Scan For Worth"`), bring the banner and "Scan For Worth · free to try" in at the same moment as the price, and end about 2 s later. No meme, extra line or separate download section after the reveal. Aim for 12-15 s in total.
+**Links instead of files:** `scripts/fetch_links.sh OUTDIR URL...` (run in the cartoon-shorts clone) downloads public TikTok/Instagram links through GitHub Actions in about 2 minutes. The handover is encrypted to `dl/cert.pem`; if `~/.secrets/dl_key.pem` is missing, make a new key pair and commit the new cert. TikTok link = Instagram reel, Instagram link = TikTok reel. A linked video gives footage to one story only. If a link fails, ask the user for the file.
 Reaction cutaways = real memes from `brand/memes/` (`type: "meme"` segments, always with a caption). Never emoji stickers.
 
 ## 0. Setup (each new workspace)

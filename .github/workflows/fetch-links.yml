@@ -38,3 +38,6 @@ jobs:
           cd /tmp/out && git init -q -b dl-out && git config user.name fetch-bot && git config user.email actions@github.com
           git add -A && git commit -qm "fetched"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dl-out
+      - name: Remove the request branch (it holds the links)
+        if: always()
+        run: git push -q origin --delete dl-request || true

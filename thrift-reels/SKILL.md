@@ -154,3 +154,6 @@ Check that each spoken price lands on its result screen and that the total runs 
 - Rotated phone videos: analyze_clips reports width/height after rotation. compose's scale/crop
   fills 1080x1920. Landscape clips get a centre crop, so check framing.
 - Keep any API key out of every file.
+
+## Daily automatic run
+When a scheduled task asks for the daily run, follow `references/daily_run.md`.

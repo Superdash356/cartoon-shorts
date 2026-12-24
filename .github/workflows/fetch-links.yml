@@ -1,0 +1,40 @@
+name: Fetch links
+# Downloads the public video links in dl-links.txt (branch dl-request) and puts them, encrypted, on the
+# throwaway branch dl-out. Only the holder of the private key can open them. Both branches are deleted after pickup.
+on:
+  push:
+    branches: [dl-request]
+permissions:
+  contents: write
+concurrency:
+  group: fetch-links
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+          pip install -q -U "yt-dlp[default,curl-cffi]"
+      - name: Download
+        run: |
+          mkdir -p /tmp/out /tmp/raw; n=0; : > /tmp/out/status.txt
+          while IFS= read -r url; do
+            [ -z "$url" ] && continue
+            n=$((n+1))
+            if yt-dlp -q --no-warnings --no-playlist -f "bv*[vcodec^=h264]+ba/b[vcodec^=h264]/bv*+ba/b" --merge-output-format mp4 --max-filesize 95M \
+                 -o "/tmp/raw/$n.%(ext)s" "$url" 2>/tmp/err.txt && ls /tmp/raw/$n.* >/dev/null 2>&1; then
+              openssl smime -encrypt -binary -aes256 -outform DER -in "$(ls /tmp/raw/$n.* | head -1)" -out "/tmp/out/$n.enc" thrift-reels/dl/cert.pem
+              echo "$n ok" >> /tmp/out/status.txt
+            else
+              echo "$n failed: $(tail -1 /tmp/err.txt | cut -c1-220)" >> /tmp/out/status.txt
+            fi
+          done < dl-links.txt
+          sed 's/https\?:[^ ]*//g' /tmp/out/status.txt
+      - name: Hand over
+        run: |
+          cd /tmp/out && git init -q -b dl-out && git config user.name fetch-bot && git config user.email actions@github.com
+          git add -A && git commit -qm "fetched"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dl-out

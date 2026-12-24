@@ -15,6 +15,8 @@ Footage with a burned-in caption (other creators' reels): cover it with ONE fixe
 Price result: when the old caption sits low, use a compact `card_box` result card in the caption spot (lens keys `card_box`, `scan_box` on the item, `pill_top`), never a tall bottom sheet that covers the item; the scanner must stay visible on the item before the reveal.
 Scan = photo snap: shutter flash + click, the frame freezes into a photo card, the scanner runs on that still (lens
 `snap_at` on a sharp, centred frame of the item; default on). Never show the scanner over moving video.
+**Default since 24 Dec 2026: no voiceover** (the user's choice). `"voice": []`, the captions carry the story, each caption stays up at least 0.7 s, and `scripts/make_bed.py` makes an original music bed under the SFX. Add a voice only when the user asks.
+**Ending (from the angel reel's retention: flat at about 50% to 0:13, then 33% at 0:14 and under 10% by 0:17):** viewers leave once the price is out, so the price reveal is the last shot. Tease with "guess what it's worth…", show the app name in the scan pill (`scan_label: "Scan For Worth"`), bring the banner and "Scan For Worth · free to try" in at the same moment as the price, and end about 2 s later. No meme, extra line or separate download section after the reveal. Aim for 12-15 s in total.
 Reaction cutaways = real memes from `brand/memes/` (`type: "meme"` segments, always with a caption). Never emoji stickers.
 
 ## 0. Setup (each new workspace)

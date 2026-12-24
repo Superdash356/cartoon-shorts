@@ -20,6 +20,8 @@ for model in ["gemini-3.8-flash", "gemini-3.5-flash-lite"] * 3:
         break
     except urllib.error.HTTPError as e:
         print("…", model, e.code); time.sleep(15)
+    except (ValueError, KeyError, OSError) as e:  # broken JSON or a timeout: just ask again
+        print("…", model, type(e).__name__); time.sleep(3)
 else:
     sys.exit("align failed")
 mids = [(a + b) / 2 for a, b in pz["pauses"]]

@@ -26,8 +26,8 @@ Reject (ledger `rejected`, say why): no resale item, weapons, drugs, sexual or h
 
 ## 4. Sound
 - Instagram: `search_instagram_audio` for trending audio; if the task names a song, search that first. Slow, dreamy, nostalgic suits best. Render without a bed (SFX only) and pass the chosen result unchanged as metadata.instagram.audio.
-  If the search errors, use `make_bed.py OUT SEC SEED ambient` as the bed (db -2) and say Instagram must be reconnected in Buffer through Facebook Login.
-- TikTok: automatic posts cannot carry TikTok songs. Use the ambient bed. Never copy a commercial song into the file.
+  If the search errors, use `make_bed.py OUT SEC SEED ethereal` as the bed (db -2) and say Instagram must be reconnected in Buffer through Facebook Login.
+- TikTok: automatic posts cannot carry TikTok songs. Use the ethereal bed (closest to the angel reel). Never copy a commercial song into the file.
 
 ## 5. Check
 Contact sheet at 3 fps plus full-size stills at every cut: old text covered, item visible, price only at the end, captions readable, about -15 LUFS. Fix and re-render once or twice. Still wrong = Buffer draft, not scheduled.

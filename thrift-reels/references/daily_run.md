@@ -9,7 +9,7 @@ Take the oldest 2 per platform. Check `list_posts` (scheduled): never more than 
 No new links: say "No new links. Drop some in Buffer > Ideas." and change nothing.
 
 ## 2. Download
-In the cartoon-shorts clone: `thrift-reels/scripts/fetch_links.sh ~/thrift-work/clips URL...`. Status per link: `N ok <video fingerprint>` or `N failed: reason`.
+In the cartoon-shorts clone: `thrift-reels/scripts/fetch_links.sh ~/thrift-work/clips URL...`. Status per link: `N ok <video fingerprint> | song: <title> - <artist>` or `N failed: reason`.
 `links.py ... seen FP` true = same video through another link: skip, ledger `rejected`. Failed twice: ledger `failed`, name it in the summary. Never try another way round a site's block.
 
 ## 3. Make each reel (one source video = one reel)

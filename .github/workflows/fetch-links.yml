@@ -25,9 +25,9 @@ jobs:
             [ -z "$url" ] && continue
             n=$((n+1))
             if yt-dlp -q --no-warnings --no-playlist -f "bv*[vcodec^=h264]+ba/b[vcodec^=h264]/bv*+ba/b" --merge-output-format mp4 --max-filesize 95M \
-                 --no-simulate --print id -o "/tmp/raw/$n.%(ext)s" "$url" 2>/tmp/err.txt >/tmp/id.txt && ls /tmp/raw/$n.* >/dev/null 2>&1; then
+                 --no-simulate --print id --print "song: %(track|unknown)s - %(artists.0,artist|unknown)s" -o "/tmp/raw/$n.%(ext)s" "$url" 2>/tmp/err.txt >/tmp/id.txt && ls /tmp/raw/$n.* >/dev/null 2>&1; then
               openssl smime -encrypt -binary -aes256 -outform DER -in "$(ls /tmp/raw/$n.* | head -1)" -out "/tmp/out/$n.enc" thrift-reels/dl/cert.pem
-              echo "$n ok $(tail -1 /tmp/id.txt | tr -d '\n' | sha256sum | cut -c1-20)" >> /tmp/out/status.txt
+              echo "$n ok $(head -1 /tmp/id.txt | tr -d '\n' | sha256sum | cut -c1-20) | $(tail -1 /tmp/id.txt | cut -c1-160)" >> /tmp/out/status.txt
             else
               echo "$n failed: $(tail -1 /tmp/err.txt | cut -c1-220)" >> /tmp/out/status.txt
             fi

@@ -24,6 +24,12 @@ Watch the clip on contact sheets (1 fps, then 3 fps where you cut). Then always:
 - Price: search sold/listed prices for that item and show a modest range you can back. Can't back one = save as draft, don't schedule.
 Reject (ledger `rejected`, say why): no resale item, weapons, drugs, sexual or hateful content, a video mainly about a person.
 
+### Engagement (owner's numbers, Dec 2026: people watch but don't like, share or comment)
+- Prefer sources with items Americans recognise (Disney, Pyrex, 80s/90s toys, holiday decor, "grandma had this"), something hidden inside, or a price people will argue about. The licensed Nightmare Before Christmas frame got the most likes.
+- One engagement device per reel, rotated and logged so they can be compared: (a) SEND: a meme captioned "send this to your thrifting bestie" at the emotional peak, before the scan; (b) ARGUE: "bargain or junk?" or, after the price, "would you KEEP it or SELL it?" from 1.7 s after the reveal, last shot 5.6 s long; (c) NOSTALGIA: "who else's grandma had this?".
+- Hold the prettiest "after" shot 1.5-2 s before the scan. If the source has a second surprise, put it before the scan.
+- Never "comment A, B, C or D" (no comments, shortest watch time). Caption asks the same one question as the video.
+
 ## 4. Sound
 - Instagram: `search_instagram_audio` for trending audio; if the task names a song, search that first. Slow, dreamy, nostalgic suits best. Render without a bed (SFX only) and pass the chosen result unchanged as metadata.instagram.audio.
   If the search errors, use `make_bed.py OUT SEC SEED ethereal` as the bed (db -2) and say Instagram must be reconnected in Buffer through Facebook Login.

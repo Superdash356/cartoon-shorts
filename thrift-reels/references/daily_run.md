@@ -14,6 +14,7 @@ In the cartoon-shorts clone: `thrift-reels/scripts/fetch_links.sh ~/thrift-work/
 
 ## 3. Make each reel (one source video = one reel)
 Read SKILL.md, references/formats.md, meme_style.md, retention_log.md. Start from `examples/build_no_voice.py`.
+First convert the clip to a steady 30 fps (`-fps_mode cfr -r 30`): phone clips with uneven timing can lose the last shot. After rendering, the file length must match the planned total.
 Watch the clip on contact sheets (1 fps, then 3 fps where you cut). Then always:
 - No voice, original audio muted, 12-15 s, fast cuts, no shot used twice, each caption at least 0.7 s.
 - Frame 0 is a curiosity hook. "guess what it's worth...", photo-snap scan on a sharp frame with the item visible and uncovered, pill "Scan For Worth", then price + cha-ching + App Store banner + "Scan For Worth · free to try" together, end about 2 s later. No price or banner earlier.

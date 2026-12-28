@@ -17,7 +17,7 @@ Read SKILL.md, references/formats.md, meme_style.md, retention_log.md. Start fro
 First convert the clip to a steady 30 fps (`-fps_mode cfr -r 30`): phone clips with uneven timing can lose the last shot. After rendering, the file length must match the planned total.
 Watch the clip on contact sheets (1 fps, then 3 fps where you cut). Then always:
 - No voice, original audio muted, 12-15 s, fast cuts, no shot used twice, each caption at least 0.7 s.
-- Frame 0 is a curiosity hook. "guess what it's worth...", photo-snap scan on a sharp frame with the item visible and uncovered, pill "Scan For Worth", then price + cha-ching + App Store banner + "Scan For Worth · free to try" together, end about 2 s later. No price or banner earlier.
+- Frame 0 is a curiosity hook. "guess what it's worth...", photo-snap scan on a sharp frame with the item visible and uncovered, pill "scanning…", then price + cha-ching + App Store banner + "Scan For Worth · free to try" together, end about 2 s later. No price or banner earlier.
 - The creator's burned-in caption is covered on every frame by one fixed, centred box (same box and text size throughout). No blur, no zoom/punch/shake on those shots. A shot that doesn't fit is left out.
 - 1-3 real memes with our caption, none twice in a reel, vary between reels. No emoji stickers. If brand/memes has no videos (they are not in the public repo, only in the owner's saved skill), make the reel without memes and say so.
 - Leave out faces of private people, name badges, addresses, plates, children, other shops' listing screenshots.
@@ -31,6 +31,13 @@ Reject (ledger `rejected`, say why): no resale item, weapons, drugs, sexual or h
 - Hold the prettiest "after" shot 1.5-2 s before the scan. If the source has a second surprise, put it before the scan.
 - Never "comment A, B, C or D" (no comments, shortest watch time). Caption asks the same one question as the video.
 
+### Ending and app mention (Dec 2026)
+- App name stays out of the video until the reveal: the scan pill says "scanning…", the App Store banner appears with the price.
+- Rotate the ending so it can be compared: (a) PROFIT: from the reveal "paid $X = about $Y-Z profit after eBay fees", then "would you BUY or PASS?" from 1.6 s after it. Only when the clip shows the price paid. Net = value - 13.6% - $0.40 - price paid, before shipping, for both ends of the range; (b) "Scan For Worth · free to try", then the reel's question. If the profit is tiny or negative, say so: an honest PASS starts arguments.
+- Caption: hook, question, then "App: Scan For Worth: Worth Estimate (iPhone, free to try)" on its own line, then 5 hashtags. No "link in bio" or "download" lines.
+- Prefer items with a backed value of $75+, or a big jump over the price paid. Never raise a value above what sales support, and never say copycats exist or "first scan is free" unless the owner confirms it.
+- A high price alone is not enough: heart box ($120-180) had 297 views and 6 s average watch in its first day; swans ($20-35, dirty to clean) had 1,636 views and 8.8 s in about 4 h; fairy lamp ($30-50) 2,148 views and 9.8 s in about 26 h.
+
 ## 4. Sound
 - Instagram: `search_instagram_audio` for trending audio; if the task names a song, search that first. Slow, dreamy, nostalgic suits best. Render without a bed (SFX only) and pass the chosen result unchanged as metadata.instagram.audio.
   If the search errors, use `make_bed.py OUT SEC SEED ethereal` as the bed (db -2) and say Instagram must be reconnected in Buffer through Facebook Login.
@@ -43,7 +50,7 @@ Contact sheet at 3 fps plus full-size stills at every cut: old text covered, ite
 Upload the mp4, then `create_post`: schedulingType automatic, mode customScheduled, New York time, next free slot at least 20 min ahead.
 Instagram 12:10, 19:10. TikTok 12:40, 19:40.
 Instagram metadata {type: reel, shouldShareToFeed: true}. TikTok metadata {isBrandOrganic: true}.
-Text: short hook that names the "Scan For Worth app", for Instagram also a question, then exactly 5 hashtags for a US audience.
+Text: see "Ending and app mention"; exactly 5 hashtags for a US audience.
 A call that waits for approval or fails twice: stop scheduling and report it. Check `list_posts` before any retry, so nothing goes out twice.
 
 ## 7. Log

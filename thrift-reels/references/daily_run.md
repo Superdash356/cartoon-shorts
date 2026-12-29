@@ -39,6 +39,7 @@ Reject (ledger `rejected`, say why): no resale item, weapons, drugs, sexual or h
 - A high price alone is not enough: heart box ($120-180) had 297 views and 6 s average watch in its first day; swans ($20-35, dirty to clean) had 1,636 views and 8.8 s in about 4 h; fairy lamp ($30-50) 2,148 views and 9.8 s in about 26 h.
 
 ## 4. Sound
+Sound effects are our own (owner, 29 Dec 2026: stock effects sound like AI slop). Never use the stock vine boom, record scratch, ding or cha-ching. Before each reel run `python3 scripts/make_sfx.py OUTDIR SEED` with a new SEED for a fresh take. Sounds: cloth, wood, glass, coins, peel, drip, chime, shutter, scan, register. Match them to what is on screen (coins falling = coins, glass item = glass, clean 'after' shot = chime, meme cut = wood); `scan` runs from 1.1 s into the last shot and `register` starts 0.08 s before the price. The old file names in brand/sfx now hold these sounds, so older specs still work.
 - Instagram: `search_instagram_audio` for trending audio; if the task names a song, search that first. Slow, dreamy, nostalgic suits best. Render without a bed (SFX only) and pass the chosen result unchanged as metadata.instagram.audio.
   If the search errors, use `make_bed.py OUT SEC SEED ethereal` as the bed (db -2) and say Instagram must be reconnected in Buffer through Facebook Login.
 - TikTok: automatic posts cannot carry TikTok songs. Use the ethereal bed (closest to the angel reel). Never copy a commercial song into the file.

@@ -1,0 +1,32 @@
+name: Limo short render
+on:
+  push:
+    branches: [limo-short]
+    paths: ["limo/render.env"]
+permissions: { contents: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { matrix: "${{ steps.p.outputs.matrix }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: source limo/render.env; python3 limo/film/plan.py limo/film/timing.json 20 "$STEP" "$ONLY" >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy: { fail-fast: false, max-parallel: 20, matrix: "${{ fromJson(needs.plan.outputs.matrix) }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxfixes3 libxxf86vm1 libxrender1 >/dev/null; pip install -q bpy==5.3.1 numpy
+      - name: Render
+        env: { JOBS: "${{ matrix.jobs }}" }
+        run: |
+          source limo/render.env; export W SPP RB="$PWD/limo/film/rb/Avatars/" MOC="$PWD/limo/film/rb/anim" OUT="$PWD/out"; mkdir -p out
+          IFS=';' read -ra J <<< "$JOBS"; for j in "${J[@]}"; do F="${j#*:}" python3 limo/film/film.py "${j%%:*}" 2>&1 | grep --line-buffered -E "FRAME|Error|error|line [0-9]" ; done; ls out | wc -l
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "f_${{ matrix.i }}", path: out, retention-days: 3, compression-level: 0 }

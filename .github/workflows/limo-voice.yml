@@ -1,0 +1,16 @@
+name: Limo short voice
+on:
+  push:
+    branches: [limo-short]
+    paths: ["limo/lines.json"]
+permissions: { contents: write }
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q edge-tts && sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+      - run: |
+          for v in en-US-AndrewMultilingualNeural en-US-BrianMultilingualNeural en-US-ChristopherNeural en-US-GuyNeural; do mkdir -p limo/vo/$v; python scripts/tts_lines.py limo/lines.json limo/vo/$v $v; done
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add limo/vo && git commit -qm "Limo voice takes" && git push

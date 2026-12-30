@@ -1,0 +1,23 @@
+{"voice":"en-US-AndrewMultilingualNeural","lines":[
+{"text":"In fifty seconds, this man hits that bridge.","rate":"-4%","pitch":"-3Hz","gap":0.45},
+{"text":"It's his wedding day. He popped up through the sunroof, and the glass slid shut on him.","rate":"+0%","pitch":"+2Hz","gap":0.35},
+{"text":"He screams! He kicks! But the music's so loud, his friends think he's dancing.","rate":"+0%","pitch":"+6Hz","gap":0.45},
+{"text":"Then a hanging bar smacks him in the face.","rate":"+0%","pitch":"+3Hz","gap":0.25},
+{"text":"It's a warning. Too tall.","rate":"-10%","pitch":"-4Hz","gap":0.4},
+{"text":"First bridge! He throws himself flat!","rate":"+0%","pitch":"+10Hz","volume":"+10%","gap":1.7},
+{"text":"It misses him by an inch.","rate":"-12%","pitch":"-6Hz","volume":"-10%","gap":0.5},
+{"text":"And that... was the high one.","rate":"-10%","pitch":"-6Hz","gap":0.5},
+{"text":"The next one's so low, the limo barely fits. Lying flat won't save him.","rate":"-4%","pitch":"-2Hz","gap":0.4},
+{"text":"He shoves one hand through the gap, begging for help.","rate":"+0%","pitch":"+4Hz","gap":0.35},
+{"text":"Somebody puts a drink in it.","rate":"-6%","pitch":"-4Hz","gap":0.55},
+{"text":"Fifteen seconds! He pushes until his arms shake. He comes up an inch.","rate":"+0%","pitch":"+6Hz","volume":"+8%","gap":0.35},
+{"text":"His pants don't.","rate":"-10%","pitch":"-5Hz","gap":0.45},
+{"text":"So he rips open his belt! He's sliding! But there's nothing up here to hold.","rate":"+0%","pitch":"+8Hz","volume":"+8%","gap":0.3},
+{"text":"Except that bar.","rate":"-10%","pitch":"-5Hz","gap":0.35},
+{"text":"Three.","rate":"-10%","pitch":"-4Hz","gap":0.45},
+{"text":"Two.","rate":"-10%","pitch":"-6Hz","volume":"-8%","gap":0.75},
+{"text":"He grabs it!","rate":"+0%","pitch":"+12Hz","volume":"+15%","gap":0.35},
+{"text":"The limo keeps going. He doesn't. Something has to give.","rate":"+0%","pitch":"+3Hz","gap":0.7},
+{"text":"It's the pants.","rate":"-8%","pitch":"-4Hz","gap":0.55},
+{"text":"And his friends? They're still dancing.","rate":"-4%","pitch":"-1Hz","gap":0.3}
+]}

@@ -6,7 +6,7 @@ def grp(o):
     if n in('ls','trd','gb','spb','sp') and o.parent and not o.parent.name.startswith('diner'): return n+o.parent.name
     if n in('smk','gas','twg'): return n
     if n=='c' and o.parent and o.parent.name.startswith('cld'): return ''
-    if n in('hl','iris'): return ''
+    if n in('hl','iris') or (o.type=='FONT' and o.data.size<.2): return ''
     return None
 def go(F):
     W=int(os.environ.get('W',360)); SS_=int(os.environ.get('SS',2)); spp=int(os.environ.get('SPP',3)); OUT=os.environ.get('OUT',HERE+'o'); os.makedirs(OUT,exist_ok=True); toon.flat_materials(); toon.ids(grp,None); toon.setup(S,W,SS_,spp); BG.inputs[1].default_value=0; SUN.data.angle=0; SUN.data.color=(1,1,1); SUN.data.energy=math.pi; cd.dof.use_dof=False; PL.energy=0; tmp=f'/tmp/t{os.getpid()}.exr'

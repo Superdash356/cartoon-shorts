@@ -22,7 +22,7 @@ def ids(groups,noline):
         if k is None: n+=1; o.pass_index=n+100
         elif k=='': o.pass_index=0
         else:
-            if k not in g: g[k]=20000 if k=='ground' else 20001+len(g)
+            if k not in g: g[k]=20000 if k=='ground' else (30000 if k.startswith('tuft') else 20001)+len(g)
             o.pass_index=g[k]
 def setup(S,W,ss,spp):
     r=S.render; r.engine='CYCLES'; c=S.cycles; c.samples=spp; c.use_adaptive_sampling=False; c.use_denoising=False; c.max_bounces=0; c.diffuse_bounces=0; c.glossy_bounces=0; c.transmission_bounces=0; c.transparent_max_bounces=8; c.pixel_filter_type='BOX' if hasattr(c,'pixel_filter_type') else c.pixel_filter_type
@@ -45,9 +45,9 @@ def ink(p,W,ss,sky,th=1.0,tint=(.47,.50,.72)):
     e1=np.zeros(z.shape,bool); e2=e1.copy(); zl=np.log(z)
     for ax in(0,1):
         a=[slice(None)]*2; b=[slice(None)]*2; a[ax]=slice(0,-1); b[ax]=slice(1,None); a,b=tuple(a),tuple(b); za,zb=z[a],z[b]; near=np.minimum(za,zb); jump=np.abs(zl[a]-zl[b]); on=near<60; nd=(nm[a]*nm[b]).sum(-1); diff=(ix[a]!=ix[b])&(ix[a]>0)&(ix[b]>0); d2=np.abs(zl[a]-zl[b])
-        s=(jump>.045)&on&((ix[a]>0)|(ix[b]>0))&~(((ix[a]==20000)&(zb>=399))|((ix[b]==20000)&(za>=399))); i=(diff|(nd<.30))&(near<30)&(ix[a]>0)&(ix[b]>0); e1[a]|=s; e2[a]|=i
+        s=(jump>.045)&on&((ix[a]>0)|(ix[b]>0))&~((ix[a]==ix[b])&(ix[a]>=30000))&~(((ix[a]==20000)&(zb>=399))|((ix[b]==20000)&(za>=399))); i=(diff|((nd<.30)&(ix[a]<30000)))&(near<30)&(ix[a]>0)&(ix[b]>0); e1[a]|=s; e2[a]|=i
     near=cv2.erode(z.astype(np.float32),np.ones((5,5)))
-    ln=(dil(e1&(near<14),3.0*k*th)|dil(e1&(near>=14),1.3*k)|dil(e2&(near<14),1.5*k*th)|dil(e2&(near>=14),.6*k)).astype(np.float32)[...,None]
+    ln=(dil(e1&(near<11),3.0*k*th)|dil(e1&(near>=11),1.3*k)|dil(e2&(near<11),1.5*k*th)|dil(e2&(near>=11),.6*k)).astype(np.float32)[...,None]
     c=sky*(1-al[...,None])+c*(1 if True else 0)*np.minimum(1,al[...,None]*1); INK=np.array((.012,.010,.022),np.float32); c=c*(1-ln)+INK*ln
     c=cv2.resize(c,(W,W*16//9),interpolation=cv2.INTER_AREA); c=np.clip(c,0,1); c=np.where(c<=.0031308,12.92*c,1.055*c**(1/2.4)-.055); return (c*255+.5).astype(np.uint8)
 def skyimg(cam,W,ss,flash=0):

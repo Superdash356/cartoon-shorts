@@ -1,0 +1,2 @@
+# collect parts for a commit sha into dir $1
+D=$1; SHA=$2; mkdir -p $D/png $D/p; for s in $(seq 0 19); do rm -rf $D/p/$s; git clone -q --depth 1 -b moogatti-toon-part-$s https://github.com/Superdash356/cartoon-shorts $D/p/$s 2>/dev/null; [ "$(cat $D/p/$s/sha 2>/dev/null)" = "$SHA" ] || { echo missing $s; continue; }; F=$((630*s/20+1)); ffmpeg -v error -y -i $D/p/$s/part_$s.mp4 -start_number $F $D/png/f%04d.png; done; ls $D/png | wc -l

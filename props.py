@@ -33,6 +33,13 @@ FW=[wheel(.36,.24) for _ in range(4)]
 CAC=empty('cac2'); 
 for p_,r_ in(([(0,0,-.5),(0,0,0),(0,0,.5)],.15),([(.12,0,-.1),(.33,0,-.06),(.38,0,.25)],.10),([(-.12,0,.05),(-.32,0,.08),(-.36,0,.36)],.09)): tube('cq',p_,r_,cac,CAC); ball('ct',cac,p_[-1],r_*1.0,CAC); ball('ct',cac,p_[0],r_,CAC)
 ball('fw',hot,(0,-.05,.66),(.09,.09,.06),CAC)
-TWD=empty('twd'); twm=mat('twm',(.62,.36,.14),.9)
-for i in range(16): a_=V((h(i)-.5,h(i,1)-.5,h(i,2)-.5)).normalized(); b_=a_.orthogonal().normalized(); c_=a_.cross(b_); tube('twg',[(b_*math.cos(t)+c_*math.sin(t))*(.27*(.75+.3*h(i,3)))+a_*.06*math.sin(3*t) for t in np.linspace(0,6.1,22)],.009,twm,TWD,res=2)
+TWD=empty('twd'); twm=mat('twm',(.80,.52,.24),.9)
+for i in range(10): a_=V((h(i)-.5,h(i,1)-.5,h(i,2)-.5)).normalized(); b_=a_.orthogonal().normalized(); c_=a_.cross(b_); tube('twg',[(b_*math.cos(t)+c_*math.sin(t))*(.27*(.75+.3*h(i,3)))+a_*.06*math.sin(3*t) for t in np.linspace(0,6.1,22)],.020,twm,TWD,res=2)
 PROPS=[MAG,TWD,ROPE,WR,COIL,CAN,CONE,ENG,CAC]+NL+SC+WBR+[e for e,_ in FW]
+
+# a real mouth for the car: dark inside, tongue, and the number plate rides on the chin
+CMO=ball('cmo',mat('cmom',(.16,.012,.03),.5),(0,-.235,-.33),(.40,.235,.10),FC); CTG=ball('ctg',mat('ctgm',(.95,.25,.30),.4),(0,-.10,.045),(.26,.20,.05),CJ)
+for o in list(FC.children):
+    if o.name.split('.')[0] in('plate','t') and o.type in('MESH','FONT'): l_=o.location.copy(); o.parent=CJ; o.location=l_-V((0,-.30,-.31))+V((0,.02,-.025))
+gasm.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=1
+b_=glass.node_tree.nodes['Principled BSDF'].inputs; b_['Alpha'].default_value=1; b_['Base Color'].default_value=(.62,.88,.25,1)

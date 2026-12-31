@@ -1,0 +1,27 @@
+name: Moogatti film render
+on:
+  push:
+    branches: [moogatti]
+    paths: ["scene.py","shots.py","geo.py",".github/workflows/render.yml"]
+permissions: { contents: write }
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy: { fail-fast: false, matrix: { s: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libxext6 >/dev/null
+          pip install -q bpy==5.3.1 scikit-image scipy numpy
+          mkdir -p geo && python geo.py | tail -1
+      - run: |
+          A=$(python -c "n=485;s=${{ matrix.s }};print(f'{n*s//20+1}-{n*(s+1)//20}')")
+          W=1080 SPP=14 DQ=BALANCED OUT=$PWD/out python -u scene.py $A 2>&1 | grep -E "FRAME|rror|line "
+          N=$(ls out/f????.jpg | wc -l); echo "frames $N of $A"
+          ffmpeg -v error -framerate 24 -start_number ${A%-*} -i out/f%04d.jpg -c:v libx264 -preset medium -crf 11 -pix_fmt yuv444p part_${{ matrix.s }}.mp4; ls -la part_*
+      - run: |
+          B=moogatti-part-${{ matrix.s }}; mkdir /tmp/p && cp part_*.mp4 /tmp/p && cd /tmp/p && git init -q -b $B && git config user.name github-actions && git config user.email actions@github.com && git add . && git commit -qm "part ${{ matrix.s }}"
+          for i in 1 2 3 4 5; do git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} $B && break; sleep 7; done

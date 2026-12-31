@@ -1,0 +1,21 @@
+name: Moogatti cartoon render
+on: { push: { branches: [moogatti-toon], paths: ["*.py",".github/workflows/render.yml"] } }
+permissions: { contents: write }
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { s: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libxext6 >/dev/null
+          pip install -q bpy==5.3.1 scikit-image scipy numpy opencv-python-headless OpenEXR
+          mkdir -p geo && python geo.py | tail -1
+      - run: |
+          A=$(python -c "n=630;s=${{ matrix.s }};print(f'{n*s//20+1}-{n*(s+1)//20}')"); F=${A%-*}
+          W=1080 SS=2 SPP=3 OUT=$PWD/out python -u scene.py $A 2>&1 | grep -E "FRAME|rror|line "
+          mkdir p; ffmpeg -v error -framerate 24 -start_number $F -i out/f%04d.png -c:v libx264 -crf 8 -pix_fmt yuv444p p/part_${{ matrix.s }}.mp4; echo "${{ github.sha }}" > p/sha
+          cd p; git init -q -b moogatti-toon-part-${{ matrix.s }}; git config user.name github-actions; git config user.email actions@github.com; git add .; git commit -qm part; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} moogatti-toon-part-${{ matrix.s }}

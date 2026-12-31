@@ -220,8 +220,8 @@ def s09():
                 for sd_,x_ in(('R',.066),('L',-.066)): f.leg(sd_,f.w(V((x_,.52-.18*ln,.105))),f.M.to_3x3()@V((x_*.5,.4,1)))
                 el=V((-.45,.25,-1)); fr_=lw(cp+V((0,.0,-.034))); 
                 if t<c+.62:
-                    gs=f.gripstate('L',V((0,0,1)),.0345,fr_ if t<c+.10 else lw(HC+V((0,0,-.034))),V((-.35,-1,0)),tag='c',elbow=el); q=sm(c+.08,c+.60,t); wv_=V((.0,.67,1.20)); op=f.pose_hand('L',lw(wv_),V((-.2,0,1)),V((-1,-.3,.1)),elbow=V((-.2,.6,-1)),curl=(10,12,14,18)); f.trans('L',gs,op,q,open_=.6,arc=(0,.10,-.05),elbow=el)
-                else: hand(f,'L',lw((.0,.67+.05*math.sin(t*12),1.20+.02*math.sin(t*6))),(-.2,.25*math.sin(t*12),1),(-1,-.3,.1),(-.2,.6,-1),curl=(10,12,14,18))
+                    gs=f.gripstate('L',V((0,0,1)),.0345,fr_ if t<c+.10 else lw(HC+V((0,0,-.034))),V((-.35,-1,0)),tag='c',elbow=el); q=sm(c+.08,c+.60,t); wv_=V((-.02,.56,1.17)); op=f.pose_hand('L',lw(wv_),V((-.2,0,1)),V((-1,-.3,.1)),elbow=V((-.2,.6,-1)),curl=(10,12,14,18)); f.trans('L',gs,op,q,open_=.6,arc=(0,.10,-.05),elbow=el)
+                else: hand(f,'L',lw((-.02,.56+.05*math.sin(t*12),1.17+.02*math.sin(t*6))),(-.2,.25*math.sin(t*12),1),(-1,-.3,.1),(-.2,.6,-1),curl=(10,12,14,18))
                 look(f,lw(V((-.6,.1,1.2)).lerp(V((-.25,.2,1.55)),ln)))
             else: look(f,lw((0,.2,1.2)),extra=(6*math.sin(t*12.57),0,8*math.sin(t*6.28+f.off)))
         if os.environ.get('GERR') and t>c-1.6: print('GRIP',round(t-c,2),'groom',m.log[-1][2:] if m.log else '',round(m.g.last['err']*1000),'girl',F.log[-1][2:] if F.log else '')
@@ -287,7 +287,7 @@ def s14():
         look(m,lw((0,max(1.2,by),BAR+.05))); h=t-c; im=math.exp(-abs(h)*8) if h>0 else 0
         if h<0: face(m,EyeWide=.9,BrowInnerUp=.7,MouthPress=.6*k,JawOpen=.12*(1-k))
         else: strain(m,t,1)
-        z=sm(c-.10,c+.18,t); cam(V((-2.7,1.55,2.22)).lerp(V((-1.55,1.85,2.42)),z),V((0,.42,2.10)).lerp(V((0,.30,2.10)),z),lerp(40,38,z),t=t,shake=1+7*im,roll=3*im)
+        z=sm(c-.10,c+.18,t); cam(V((-2.7,1.55,2.86)).lerp(V((-1.55,1.85,2.42)),z),V((0,.42,2.10)).lerp(V((0,.30,2.10)),z),lerp(40,38,z),t=t,shake=1+7*im,roll=3*im)
     return p
 def hold_on(m,by,bz,lean,sh,t,w=.25,feet=None,bend=(0,0)):
     """hands locked on the bar, shoulders at sh, whole body leaning back by `lean` degrees; feet pulled to a point or free"""

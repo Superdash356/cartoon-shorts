@@ -1,0 +1,16 @@
+name: Moogatti voice
+on: { push: { branches: [moogatti-voice], paths: ["voice/**"] } }
+permissions: { contents: write }
+jobs:
+  v:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { v: [puck, fenrir, builtin] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg libsndfile1 >/dev/null; pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu; pip install -q "setuptools<80" chatterbox-tts
+      - run: python voice/cb.py ${{ matrix.v }}
+      - run: |
+          B=moogatti-voice-${{ matrix.v }}; mkdir /tmp/p && cp -r takes_* /tmp/p && cd /tmp/p && git init -q -b $B && git config user.name github-actions && git config user.email actions@github.com && git add . && git commit -qm takes && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} $B

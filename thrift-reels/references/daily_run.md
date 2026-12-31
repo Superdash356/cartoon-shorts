@@ -1,18 +1,22 @@
 # Daily run (unattended)
 Goal: turn the links the owner drops into reels and schedule them, up to 2 Instagram reels and 2 TikToks a day at US peak times, each link used once. Account IDs and the owner's approval are in the scheduled task, not here. Nobody is watching: decide, log, finish.
 
-## CURRENT FORMAT (owner, 30 Dec 2026). Overrides anything below that disagrees
-Example: `examples/build_guess_format.py`. Length 24-32 s.
-1. 0 s: 2-4 word reaction over the most dramatic shot ("NO way 😳"), meme by 1.5 s.
-2. First scan early, on the dirty or cheap item: a LOW value, then a let-down meme.
-3. Fast clean-up or hunt, very few captions, a meme every 4-6 s.
-4. Second scan: card shows $???, "comment your guess 👇", "follow before I show it…", "3… 2… 1…", then the HIGH value about 6 s into the shot. Always show it: never promise a price and hold it back.
-5. End on a meme: everyone: "what app is that??" 👇
+## CURRENT FORMAT (owner, 31 Dec 2026). Overrides anything below that disagrees
+Render with `scripts/story_reel.py`; copy `examples/build_story_format.py`. Length 26-30 s. Do NOT use compose.py plates (white boxes that stretch and change size: owner rejected them).
+Story, told by one caption per shot that reads as one continuous sentence chain:
+1. Hook over the most dramatic real shot: price paid + problem ("Goodwill wanted $13 for this 😬"). Never open on a meme.
+2. If the item ends up better: first scan early with a LOW value and what it means. If it never improves, skip this scan.
+3. The decision, then each clean-up step in order, captioned. 1-1.6 s per shot. Only 1-2 memes, each reacting to the step before it.
+4. The result shot.
+5. Second scan: $ ? ? ?, "Comment your guess before I show you 👇" for about 3 s, then the real value. Always reveal it.
+6. End card, 4 s, automatic: a question, Comment "APP", + Follow. Never end on a meme or cut off after the price.
+- Captions: white Inter, black outline, always 64 px, always the same central spot, max 2 lines. Emoji at the end of the line only.
+- View full-size stills (not only a contact sheet) of the hook, both scans and the end card before uploading.
 - The app name appears nowhere in the video or caption, and there is no App Store banner. The owner names the app in replies, saying it is our app.
-- Both values must be backed by real listings or sales; pick items with a big real jump. Never inflate.
+- Values must be realistic for real sales; never inflate. Captions must match what the shot shows.
 - Several items in one clip: scan them from cheapest to most valuable.
 - No music in the file, only our own sound effects. Post with schedulingType `notification` so Buffer reminds the owner, who adds a song and posts. Up to 2 a day, 12:10 and 19:10 New York time.
-- Caption: hook, one question, 5 hashtags.
+- Post caption: hook, question, "Comment APP and I'll tell you what I scanned it with. Follow for the next find.", 5 hashtags.
 
 ## 1. Links
 Inbox = Buffer Ideas (`list_ideas`, all pages). Take every tiktok.com / instagram.com URL from title and text, oldest idea first.
@@ -26,7 +30,7 @@ In the cartoon-shorts clone: `thrift-reels/scripts/fetch_links.sh ~/thrift-work/
 `links.py ... seen FP` true = same video through another link: skip, ledger `rejected`. Failed twice: ledger `failed`, name it in the summary. Never try another way round a site's block.
 
 ## 3. Make each reel (one source video = one reel)
-Read SKILL.md, references/formats.md, meme_style.md, retention_log.md. Start from `examples/build_no_voice.py`.
+Read SKILL.md, references/formats.md, meme_style.md, retention_log.md. Start from `examples/build_story_format.py`.
 First convert the clip to a steady 30 fps (`-fps_mode cfr -r 30`): phone clips with uneven timing can lose the last shot. After rendering, the file length must match the planned total.
 Watch the clip on contact sheets (1 fps, then 3 fps where you cut). Then always:
 - No voice, original audio muted, 12-15 s, fast cuts, no shot used twice, each caption at least 0.7 s.

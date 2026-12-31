@@ -1,0 +1,21 @@
+name: Limo short voice (Gemini)
+on:
+  push:
+    branches: [limo-short]
+    paths: ["limo/gemini.json"]
+permissions: { contents: write }
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { v: [Puck, Fenrir, Sadachbia] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q faster-whisper
+      - run: python limo/gem.py ${{ matrix.v }}
+        env: { GEMINI_KEY: "${{ secrets.GEMINI_KEY }}" }
+      - run: |
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add limo/takes && git commit -qm "Limo Gemini takes ${{ matrix.v }}" && for i in 1 2 3 4 5; do git pull -q --rebase origin limo-short && git push && break; sleep 4; done

@@ -1,0 +1,3 @@
+{
+ "error": "gemini-3.5-flash-lite: 403 {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Permission denied on the service.\",\n    \"status\": \"PERMISSION_DENIED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n        \"reason\": \"ACCESS_DENIED\",\n        \"domain\": \"googleapis.com\",\n        \"metadata\": {\n  "
+}

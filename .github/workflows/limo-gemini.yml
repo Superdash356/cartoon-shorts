@@ -15,7 +15,7 @@ jobs:
         with: { python-version: "3.11" }
       - run: pip install -q faster-whisper
       - run: python limo/gem.py ${{ matrix.v }}
-        env: { GOOGLE_TTS_KEY: "${{ secrets.GOOGLE_TTS_KEY }}" }
+        env: { GEMINI_KEY: "${{ secrets.GEMINI_KEY }}", GOOGLE_TTS_KEY: "${{ secrets.GOOGLE_TTS_KEY }}" }
       - run: |
           git config user.name "github-actions" && git config user.email "actions@github.com"
           git add limo/takes && git commit -qm "Limo Gemini takes ${{ matrix.v }}" && for i in 1 2 3 4 5; do git pull -q --rebase origin limo-short && git push && break; sleep 4; done

@@ -30,3 +30,17 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "f_${{ matrix.i }}", path: out, retention-days: 3, compression-level: 0 }
+  gather:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: { contents: write, actions: read }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "f_*", path: all, merge-multiple: true }
+      - name: Pack each shot and save it to the limo-frames branch
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null; mkdir r; ls all/*.jpg | xargs -n1 basename > r/list.txt; wc -l r/list.txt
+          for s in $(cut -d_ -f1 r/list.txt | sort -u); do ffmpeg -v error -framerate 24 -pattern_type glob -i "all/${s}_*.jpg" -c:v libx264 -crf 9 -preset fast -pix_fmt yuv444p "r/$s.mp4"; done; ls -la r
+          cd r; git init -q -b limo-frames; git config user.name github-actions; git config user.email actions@github.com; git add .; git commit -qm "run ${{ github.run_id }}"; git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" limo-frames

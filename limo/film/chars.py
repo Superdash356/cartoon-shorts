@@ -68,6 +68,12 @@ class Char:
         for p in me.polygons:
             p.use_smooth=True
             if all(isE[i] for i in p.vertices): p.material_index=ei
+        # mouth cavity and teeth get a little light of their own, so an open mouth is not a black hole
+        hi=[i for i,m in enumerate(ms) if m.name.startswith(s.name+'_skin')][0]; mm=ms[hi].copy(); mm.name=s.name+'_mouth'; b=next(x for x in mm.node_tree.nodes if x.type=='BSDF_PRINCIPLED'); ti=[x for x in mm.node_tree.nodes if x.type=='TEX_IMAGE' and 'normal' not in x.image.name and 'specular' not in x.image.name][0]; mm.node_tree.links.new(ti.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=.55; b.inputs['Roughness'].default_value=.25; me.materials.append(mm); mi_=len(me.materials)-1; uv=me.uv_layers.active.data
+        for p in me.polygons:
+            if p.material_index==hi:
+                u=sum((uv[l].uv for l in p.loop_indices),V((0,0)))/len(p.loop_indices)
+                if u.x<.20 and u.y<.42: p.material_index=mi_
         s.K=me.shape_keys.key_blocks
         for k in s.K: k.value=0
         sd=s.mesh.modifiers.new('sub','SUBSURF'); sd.levels=0; sd.render_levels=1

@@ -1,3 +1,4 @@
+import os
 SHOTS={}
 def shot(f): SHOTS[f.__name__]=f; return f
 D=DUR
@@ -144,7 +145,7 @@ def s07():
         r_=sm(c-.05,c+.45,t); q=sm(.9,1.35,t)*(1-r_)
         for sd,s in(('R',1),('L',-1)):
             X=V((s*.62,-.40,1.70)); A=V((s*.36,.44,1.70)); P=X.lerp(A,sm(.1,.6,t)); 
-            if sd=='R': P=P.lerp(V((.02,.36,1.98)),q); dv=V((s*1,-.12,0)).lerp(V((0,1,0)),sm(.1,.6,t)).lerp(V((-1,.1,.35)),q); pv=V((0,0,-1)).lerp(V((-.1,-1,0)),q)
+            if sd=='R': P=P.lerp(V((.03,.435,1.98)),q); dv=V((s*1,-.12,0)).lerp(V((0,1,0)),sm(.1,.6,t)).lerp(V((-1,.1,.35)),q); pv=V((0,0,-1)).lerp(V((-.1,-1,0)),q)
             else: dv=V((s*1,-.12,0)).lerp(V((0,1,0)),sm(.1,.6,t)); pv=V((0,0,-1))
             hand(m,sd,lw(P),dv,pv,(s*1,-.3,-.2),curl=8)
         look(m,lw(V((-.1,3,2.40)).lerp(V((.55,14,2.0)),r_)),extra=(-6*sm(.7,1.2,t)*(1-r_),0,0)); h=1-r_; face(m,MouthSmile=.55*h*sm(.8,1.4,t),JawOpen=.28*(1-sm(.6,1.2,t))+.12*h+.42*r_,EyeWide=.95*r_,BrowInnerUp=.5*h+.95*r_,EyeBlink=max(blinkv(t,.95,2.0),.55*sm(.7,1.0,t)*(1-sm(1.3,1.6,t))),MouthFrown=.3*r_,MouthStretch=.3*r_)
@@ -152,7 +153,7 @@ def s07():
     return p
 @shot
 def s08():
-    m=groomer(n=5000); bow(m.ch); ch_glass(GSHUT); hide(FLOW); lb=bridge('low',W); s0,s1=58,6.0; l=bpy.data.lights.new('und','AREA'); l.energy=34; l.size=2.2; l.color=(1,.95,.86); o=link(bpy.data.objects.new('und',l),lb); o.location=(-.6,1.6,.5); o.rotation_euler=(R(155),0,0)
+    m=groomer(n=5000); bow(m.ch); ch_glass(GSHUT); hide(FLOW); lb=bridge('low',W); s0,s1=44,6.0; l=bpy.data.lights.new('und','AREA'); l.energy=34; l.size=2.2; l.color=(1,.95,.86); o=link(bpy.data.objects.new('und',l),lb); o.location=(-.6,1.6,.5); o.rotation_euler=(R(155),0,0)
     def p(t):
         u=t/D; d=lerp(0,s0-s1,u); drive(d,t); lb.location=(0,s0,0); act(m,t); bodyl(m,ch=(0,8*wob(t,2,.9),8*wob(t,5,.8)),t=t); hang(m,t)
         for sd,s in(('R',1),('L',-1)): w=math.sin(t*14+s)*.16; hand(m,sd,lw((s*(.36+w),.25,2.60)),(s*.2+w*2,.1,1),(0,1,0),(s*1,-.3,0),curl=8)
@@ -162,51 +163,99 @@ def s08():
 def reach_down(m,t,k):
     """one arm down beside him through the opening, the other braced on the roof"""
     hand(m,'R',lw((.42,.40,1.695)),(.1,1,0),(0,0,-1),(1,-.2,.3),curl=8)
-@shot
-def s09():
-    global CUT; CUT=True; m=groomer(n=5000); bow(m.ch); hide(FLOW); crowd(); cutaway(); ch_glass(GSHUT); c=CUE['drink']; C=cup(); C.rotation_mode='XYZ'; F=next(x for x in CROWD if x.key_=='F1')
-    def p(t):
-        drive(SP*t+20,t); act(m,t); k=sm(.15,.75,t); bodyl(m,hip=(0,0,-.0),ch=(10,6,-12*k),t=t); hang(m,t,.6); reach_down(m,t,k)
-        g=sm(c-.02,c+.10,t); wv=(1-sm(c-.55,c-.2,t))*math.sin(t*17)*.05; H=V((-.285,.30+wv,lerp(1.75,1.30,k)))
-        cy=V((-.30,.385,1.135)); hold=lw((-.30,.335,1.135)); 
-        if g<=0: hand(m,'L',lw(H),V((0,.35,-1)),V((.15,1,.30)),(-1,-.5,.4),curl=(8+14*math.sin(t*17),)*4)
-        else: m.grip('L',V((0,0,1)),.037,hold,V((.2,1,0)),elbow=V((-1,-.5,.4)),label='cup')
-        look(m,lw((-.6,2.5,2.1)),extra=(-4,0,-8)); r_=sm(c+.25,c+.6,t); face(m,JawOpen=.5*(1-r_)+.08*r_,MouthStretch=.5*(1-r_),EyeWide=.8*(1-r_),BrowInnerUp=.9,EyeSquint=.5*r_,MouthPress=.6*r_)
-        A=V((.05,.95,1.02)); B=V((-.295,.335,1.135)); u=sm(c-.75,c-.05,t); cp=A.lerp(B,u)+V((0,0,.05*math.sin(math.pi*u))); C.location=cp if g<=0 else V((-.30,.335,1.135)); C.rotation_euler=(R(6*math.sin(t*5)*(1-g)),0,0)
-        for f in CROWD:
-            act(f,t); seat_dance(f,t)
-            if f is F:
-                if t<c+.12: f.grip('L',V((0,0,1)),.036,lw(cp+V((0,0,-.012))),V((-.3,-1,0)) if 0 else V((0,-1,0)),elbow=V((.4,.6,-.6)),label='c')
-                else: q=sm(c+.12,c+.45,t); hand(f,'L',lw(V((-.20,.50,1.13)).lerp(V((.10,.72,1.24)),q)),V((-.8,-.3,.3)).lerp(V((-.2,0,1)),q),V((0,-1,0)).lerp(V((-1,-.2,0)),q),(.4,.6,-.6),curl=(12,65,78,80) if q>.6 else 15)
-                look(f,lw((-.25,.3,1.35)))
-            else: look(f,lw((0,.2,1.2)),extra=(6*math.sin(t*12.57),0,8*math.sin(t*6.28+f.off)))
-        z=sm(c-1.1,c-.5,t); cam(V((-3.35,.35,1.62)).lerp(V((-1.95,.42,1.30)),z),V((0,.28,1.42)).lerp(V((-.1,.40,1.16)),z),lerp(40,38,z),t=t,shake=1)
-    return p
+def clear(m,*sds):
+    pass
+class Belt:
+    """trouser waistband jammed in the sunroof, with a belt whose two ends can be pulled apart"""
+    def __init__(b,m):
+        t=m.twin.ch.mesh.data.vertices; P=[(v.co.x,v.co.y) for v in t if .80<v.co.z<1.0]; b.ax=max(abs(x) for x,y in P)+.012; ys=[y for x,y in P]; b.y0=min(ys)+GR[1]-.010; b.y1=max(ys)+GR[1]+.012; b.cy=(b.y0+b.y1)/2; b.ry=(b.y1-b.y0)/2; n=48
+        e=empty('BAND',L); b.e=e; MOV.append(e); cl=mat('slk2',(.012,.012,.015),.75); vs=[]
+        for z,k in((1.50,.97),(1.585,1.0),(1.660,1.0),(1.668,.985),(1.655,.955)):
+            for i in range(n): a=i*math.tau/n; r=k*(1+.010*math.sin(a*9)*(z<1.6)); vs.append((b.ax*r*math.cos(a),b.cy+b.ry*r*math.sin(a),z))
+        mesh('bnd',vs,[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(4) for i in range(n)],cl,e)
+        lm=mat('beltl',(.085,.030,.012),.32,0,Coat_Weight=.5); vs=[]; aa=[math.radians(x) for x in np.linspace(140,400,40)]
+        for z,k in((1.622,1.0),(1.622,1.045),(1.656,1.045),(1.656,1.0)):
+            for a in aa: vs.append((b.ax*k*math.cos(a),b.cy+b.ry*k*math.sin(a),z))
+        mesh('bltb',vs,[(j*40+i,j*40+i+1,((j+1)%4)*40+i+1,((j+1)%4)*40+i) for j in range(4) for i in range(39)],lm,e)
+        b.N=13; b.seg={}; b.Lg=.0265
+        for sd,sg in(('R',1),('L',-1)):
+            b.seg[sd]=[]
+            for i in range(b.N):
+                q=empty('st'+sd,L); q.rotation_mode='QUATERNION'; box('sg',lm,(-.002,-.0035,-.017),(b.Lg+.005,.0035,.017),q,0); MOV.append(q); b.seg[sd].append(q)
+        bk=empty('bkl',b.seg['L'][-1]); gd=MT.get('gold') or mat('goldb',(.95,.66,.22),.2,1); bk.location=(b.Lg,.007,0)
+        for lo,hi in(((-.026,-.004,.016),(.026,.004,.023)),((-.026,-.004,-.023),(.026,.004,-.016)),((-.026,-.004,-.023),(-.019,.004,.023)),((.019,-.004,-.023),(.026,.004,.023))): box('bk',gd,lo,hi,bk,.002)
+        for o in bk.children: o.location.y+=0
+    def anchor(b,sg): a=math.radians(40 if sg>0 else 140); return V((b.ax*1.045*math.cos(a),b.cy+b.ry*1.045*math.sin(a),1.639))
+    def pose(b,sd,fist,k,drop):
+        """k 0 buckled .. 1 pulled out to the fist; drop 1 = let go, lying over the sunroof frame"""
+        sg=1 if sd=='R' else -1; n=b.N; A=b.anchor(sg); pts=[]
+        for i in range(n+1):
+            u=i/n; a=math.radians((40+50*u) if sg>0 else (140-50*u)); C=V((b.ax*1.05*math.cos(a),b.cy+b.ry*1.05*math.sin(a),1.639))
+            ln=n*b.Lg; d=V(fist)-A; dl=d.length; O_=A+d.normalized()*min(ln*u,dl)+V((0,0,-.02*math.sin(math.pi*min(1,ln*u/max(dl,.01))))); ov=max(0,ln*u-dl); O_+=V((sg*.45*ov,.25*ov,-.85*ov))
+            Dn=A+V((sg*(.02+.30*u),.05*u,.030*math.sin(math.pi*min(1,u*1.3))+.012)); pts.append(C.lerp(O_,k).lerp(Dn,drop))
+        for i,q in enumerate(b.seg[sd]):
+            x=(pts[i+1]-pts[i]).normalized(); y=V((x.y,-x.x,0)) if abs(x.z)<.98 else V((0,1,0)); y=-y if y.y<0 else y; y.normalize(); q.location=pts[i]; q.rotation_quaternion=M((x,y,x.cross(y))).transposed().to_quaternion()
 def strain(m,t,a): face(m,MouthLowerDown=.9*a,MouthUpperUp=.8*a,EyeSquint=.8*a,EyeBlink=.45*a*(.7+.3*math.sin(t*5)),BrowDown=.95*a,NoseSneer=.8*a,MouthStretch=.8*a,JawOpen=.10+.08*math.sin(t*19)*a,CheekSquint=.8*a,MouthPress=.2*a)
 def frame_hands(m,t,sh=0,dz=0):
     for sd,s in(('R',1),('L',-1)): hand(m,sd,lw((s*.40+sh*.004*math.sin(t*95+s),.315+sh*.003*math.sin(t*83),1.700)),(-s*.12,1,-.05),(0,0,-1),(s*1,-.75,.25),curl=5,thumb=(-10,-30,4))
 @shot
+def s09():
+    global CUT; CUT=True; m=groomer(n=5000); bow(m.ch); hide(FLOW); crowd(); cutaway(); ch_glass(GSHUT); c=CUE['drink']; C=cup(); C.rotation_mode='XYZ'; F=next(x for x in CROWD if x.key_=='F1')
+    HC=V((-.285,.40,1.395)); A=V((-.02,.67,1.00)); ga,gb=[{} for _ in range(2)]
+    def p(t):
+        drive(SP*t+20,t); act(m,t); k=sm(.15,.75,t); bodyl(m,hip=(0,0,-.0),ch=(10,6,-12*k),t=t); hang(m,t,.6*(1-.65*sm(c-1.5,c-.8,t))); reach_down(m,t,k)
+        wv=1-sm(c-.95,c-.45,t); H=V((-.285,.315+wv*math.sin(t*15)*.045,lerp(1.75,1.345,k))); nod=.018*math.exp(-max(0,t-c-.05)*3)*math.sin(max(0,t-c-.05)*16)
+        u=mj(max(0,min(1,(t-(c-1.10))/1.05))); cp=A.lerp(HC,u)+V((-.06*math.sin(math.pi*u),0,.02*math.sin(math.pi*u)))+V((0,0,-nod if t>c else 0)); tp=.035*sm(c+.30,c+.55,t)*math.sin((t-c)*7); cp=cp+V((0,tp*.3,.25*tp)); C.location=cp; C.rotation_euler=(R(5*math.sin(t*5)*(1-u)),0,0)
+        # his open hand waits, then closes round the cup while she is still holding it
+        op=m.pose_hand('L',lw(H),V((0,.42,-1)),V((.25,1,.25)),elbow=V((-1,-.5,.4)),curl=(8+16*wv*(.5+.5*math.sin(t*15)),)*4,thumb=(20,-10,8)); q=sm(c-.42,c+.02,t)
+        if q>0:
+            pr=m.prev.get('L'); gs=m.gripstate('L',V((0,0,1)),.038,lw(cp+V((0,0,.018))),V((.25,1,0)),tag='cup',elbow=V((-1,-.5,.4))); m.trans('L',op,gs,q,open_=.35*(1-q),elbow=V((-1,-.5,.4)))
+        look(m,lw((-.6,2.5,2.1)),extra=(-4,0,-8)); r_=sm(c+.25,c+.6,t); face(m,JawOpen=.5*(1-r_)+.08*r_,MouthStretch=.5*(1-r_),EyeWide=.8*(1-r_),BrowInnerUp=.9,EyeSquint=.5*r_,MouthPress=.6*r_)
+        ln=sm(c-1.5,c-.35,t)*(1-.8*sm(c+.30,c+1.0,t))   # she turns to him and leans in
+        for f in CROWD:
+            if f is F: f.ch.arm.location=V((.44-.26*ln,.95-.13*ln,.22))
+            act(f,t); seat_dance(f,t)
+            if f is F:
+                for b_ in('Spine','Spine1'): f.g.set(b_,eul(17*ln,-13*ln,0)@Q().slerp(f.g.q[b_],1-.6*ln))
+                for sd_,x_ in(('R',.066),('L',-.066)): f.leg(sd_,f.w(V((x_,.52-.18*ln,.105))),f.M.to_3x3()@V((x_*.5,.4,1)))
+                el=V((-.45,.25,-1)); fr_=lw(cp+V((0,.0,-.034))); 
+                if t<c+.62:
+                    gs=f.gripstate('L',V((0,0,1)),.0345,fr_ if t<c+.10 else lw(HC+V((0,0,-.034))),V((-.35,-1,0)),tag='c',elbow=el); q=sm(c+.08,c+.60,t); wv_=V((.0,.67,1.20)); op=f.pose_hand('L',lw(wv_),V((-.2,0,1)),V((-1,-.3,.1)),elbow=V((-.2,.6,-1)),curl=(10,12,14,18)); f.trans('L',gs,op,q,open_=.6,arc=(0,.10,-.05),elbow=el)
+                else: hand(f,'L',lw((.0,.67+.05*math.sin(t*12),1.20+.02*math.sin(t*6))),(-.2,.25*math.sin(t*12),1),(-1,-.3,.1),(-.2,.6,-1),curl=(10,12,14,18))
+                look(f,lw(V((-.6,.1,1.2)).lerp(V((-.25,.2,1.55)),ln)))
+            else: look(f,lw((0,.2,1.2)),extra=(6*math.sin(t*12.57),0,8*math.sin(t*6.28+f.off)))
+        if os.environ.get('GERR') and t>c-1.6: print('GRIP',round(t-c,2),'groom',m.log[-1][2:] if m.log else '',round(m.g.last['err']*1000),'girl',F.log[-1][2:] if F.log else '')
+        z=sm(c-1.9,c-1.2,t); cam(V((-3.35,.35,1.62)).lerp(V((-2.05,.50,1.34)),z),V((0,.28,1.42)).lerp(V((-.1,.44,1.20)),z),lerp(40,38,z),t=t,shake=1)
+    return p
+@shot
 def s10():
-    m=groomer(True); bow(m.ch); hide(FLOW); ch_glass(GSHUT); c=CUE['inch']; q=CUE['pants']
+    m=groomer(True); bow(m.ch); hide(FLOW); ch_glass(GSHUT); c=CUE['inch']; q=CUE['pants']; BT=Belt(m)
     def p(t):
         drive(SP*t,t); act(m,t); a=sm(.6,1.4,t); u=sm(c-.15,c+.25,t); tr=a*(1-.4*u); bodyl(m,hip=(0,0,-.035*a*(1-u)+.115*u+.004*tr*math.sin(t*88)),ch=(13*a-6*u+1.2*tr*math.sin(t*76),1.5*tr*math.sin(t*61),1.6*tr*math.sin(t*69)),t=t); hang(m,t,.5+.5*a,2.3); frame_hands(m,t,tr)
         for sd in 'RL': m.g.set(f'{sd} Clavicle',eul(0,0,(-1 if sd=='R' else 1)*(10*a)))
         w=sm(q-.15,q+.35,t); look(m,lw(V((0,5,1.95)).lerp(V((0,.7,1.75)),w)),extra=(4*a,0,2*tr*math.sin(t*70))); strain(m,t,a*(1-w))
         if w>.5: face(m,EyeWide=.8*w,BrowInnerUp=w,JawOpen=.25*w,MouthFrown=.4*w)
-        z=sm(q-.45,q-.05,t); y=sm(q+.75,q+1.05,t)*0; g=t/D; cam(V((-.40+.1*g,2.55-.35*g,2.38)).lerp(V((-.22,1.08,1.86)),z),V((0,.12,2.03)).lerp(V((0,.14,1.70)),z),lerp(41,38,z),t=t,shake=1+1.5*a*(1-z))
+        BT.pose('R',(0,0,0),0,0); BT.pose('L',(0,0,0),0,0)
+        z=sm(q-.45,q-.05,t); y=sm(q+.75,q+1.05,t)*0; g=t/D; cam(V((-.40+.1*g,2.55-.35*g,2.38)).lerp(V((-.26,1.16,1.95)),z),V((0,.12,2.03)).lerp(V((0,.14,1.70)),z),lerp(41,38,z),t=t,shake=1+1.5*a*(1-z))
     return p
 @shot
 def s11():
-    m=groomer(True); bow(m.ch); hide(FLOW); ch_glass(GSHUT); a,b=CUE['slide'],CUE['hold']
+    m=groomer(True); bow(m.ch); hide(FLOW); ch_glass(GSHUT); a,b=CUE['slide'],CUE['hold']; BT=Belt(m); rp=1.22
     def p(t):
         drive(SP*t,t); act(m,t); u=sm(a-.2,a+.9,t); f=sm(b-.5,b+.05,t); slip=((t-b)*1.5)%1 if t>b else 0; sl=max(0,slip*slip) if t>b else 0
-        bodyl(m,hip=(0,.02*f,.115+.13*u-.02*f),pel=(6*f,0,0),ch=(8+18*(1-u)+44*f,8*math.sin(t*9)*u*(1-f),7*math.sin(t*8)*u*(1-f)),t=t); hang(m,t,.9,2.2)
+        r_=sm(rp-.05,rp+.16,t); rel=sm(a-.38,a+.02,t); tug=(1-r_)*max(0,math.sin(t*10.5))**2; ant=sm(rp-.30,rp-.06,t)*(1-r_)
+        bodyl(m,hip=(0,-.055*(1-rel)+.02*f,.115+.02*tug+.13*u-.02*f),pel=(6*f,0,0),ch=(9*(1-rel)-3*ant+8+44*f,8*math.sin(t*9)*u*(1-f)+3*math.sin(t*10.5)*(1-rel),7*math.sin(t*8)*u*(1-f)),t=t); hang(m,t,.9,2.2)
         for sd,s in(('R',1),('L',-1)):
-            j=.02*math.sin(t*26+s); A=V((s*.085,.375+j,1.79+.02*math.sin(t*21+s*2))); O_=V((s*.40,.315,1.70)); T_=V((s*.24,.98-.24*sl*(1 if s>0 else .8)+.10*sm(b,b+.4,t),1.672)); P=A.lerp(O_,sm(a-.25,a+.05,t)).lerp(T_,f); q=sm(a-.25,a+.05,t); hand(m,sd,lw(P),V((-s*.75,-.15,-.6)).lerp(V((0,1,-.04)),q),V((-s*.1,-1,.1)).lerp(V((0,0,-1)),q),(s*1,-.4,.25),curl=(40 if q<.5 else 6+10*sl))
-        look(m,lw(V((0,.55,1.70)).lerp(V((0,2.4,1.9)),sm(a-.2,a+.2,t)).lerp(V((.3*math.sin(t*4),1.2,1.62)),f*.8))); g=sm(a-.1,a+.2,t)*(1-f); face(m,JawOpen=.2+.25*g+.25*f,EyeWide=.6*g+.7*f,BrowDown=.7*(1-g)*(1-f),BrowInnerUp=.6*g+.9*f,MouthStretch=.5*f+.3*(1-g),MouthSmile=.35*g,EyeSquint=.4*(1-g)*(1-f))
-        z=sm(b-.45,b-.05,t); cam(V((-.55,1.75,2.18)).lerp(V((.62,2.75,2.72)),z),V((0,.16,1.86)).lerp(V((0,.55,1.78)),z),lerp(38,40,z),t=t,shake=1.3)
+            K0=V((s*.052,b_y+.012,1.668+.022*tug)); K1=V((s*.335,b_y+.13,1.86)); K=K0.lerp(K1,r_)+V((0,0,.05*math.sin(math.pi*r_)))           # where the fist closes on the strap
+            dv=V((-s*.80,-.42,-.42)).lerp(V((-s*.20,.35,.85)),r_).normalized(); pv=V((s*.05,-.62,-.78)).lerp(V((-s*.95,-.1,-.1)),r_); pv=(pv-dv*pv.dot(dv)).normalized(); W0=K-dv*.086-pv*.030
+            O_=V((s*.40,.315,1.70)); T_=V((s*.24,.98-.24*sl*(1 if s>0 else .8)+.10*sm(b,b+.4,t),1.672)); P=W0.lerp(O_,rel)+V((0,.03,.07))*math.sin(math.pi*rel); P=P.lerp(T_,f); h1=V((0,1,-.04)); h2=V((0,0,-1)); cu=lerp(lerp(58,74,r_),6+10*sl,sm(.15,.7,rel))
+            hand(m,sd,lw(P),dv.lerp(h1,rel) if (dv.lerp(h1,rel)).length>.1 else h1,pv.lerp(h2,rel),(s*1,-.35,.10),curl=(cu*.85,cu,cu,cu),thumb=(lerp(34,20,rel),-16,lerp(26,8,rel)))
+            BT.pose(sd,K,r_,sm(a-.36,a-.05,t))
+        look(m,lw(V((0,.52,1.66)).lerp(V((0,2.4,1.9)),sm(a-.35,a+.1,t)).lerp(V((.3*math.sin(t*4),1.2,1.62)),f*.8)),k=.85); g=sm(a-.1,a+.2,t)*(1-f); face(m,JawOpen=.12+.2*r_*(1-rel)+.25*g+.25*f,EyeWide=.6*g+.7*f,BrowDown=.7*(1-g)*(1-f),BrowInnerUp=.6*g+.9*f,MouthStretch=.5*f+.3*(1-g),MouthSmile=.35*g,EyeSquint=.4*(1-g)*(1-f))
+        z=sm(b-.45,b-.05,t); w=sm(a-.35,a+.45,t); cam(V((-.58,1.72,2.20)).lerp(V((-.66,2.15,2.30)),w).lerp(V((.62,2.75,2.72)),z),V((0,.16,1.90)).lerp(V((0,.14,2.05)),w).lerp(V((0,.55,1.78)),z),lerp(38,40,z),t=t,shake=1.3)
+    b_y=BT.y1+.012
     return p
-BAR=2.07
+BAR=2.14
 @shot
 def s12():
     m=groomer(True,5000); bow(m.ch); hide(FLOW); ch_glass(GSHUT); g,P_=gantry(W,BAR); y=20+SP*D; g.location=(1.85,y,0); lb=bridge('low',W); lb.location=(0,y+48,0)
@@ -227,11 +276,11 @@ def bargrip(m,by,bz,w=.27,el=(0,-.4,-1)):
     for sd,s in(('R',1),('L',-1)): m.grip(sd,V((-s,0,0)),.048,lw((s*w,by,bz)),V((0,1,.25)),elbow=V((s*.9+el[0],el[1],el[2])),label='bar')
 @shot
 def s14():
-    m=groomer(True); bow(m.ch); hide(FLOW); ch_glass(GSHUT); g,P_=gantry(W,BAR); lb=bridge('low',W); c=CUE['grab']; T0=c; v1=6.0; gy=.52
+    m=groomer(True); bow(m.ch); hide(FLOW); ch_glass(GSHUT); g,P_=gantry(W,BAR); BT=Belt(m); lb=bridge('low',W); c=CUE['grab']; T0=c; v1=6.0; gy=.52
     dist=lambda t:(v1*t if t<c else v1*c+.10*(1-math.exp(-(t-c)*4)))
     g.location=(1.85,gy+v1*c,0); lb.location=(0,gy+v1*c+13,0)
     def p(t):
-        d=dist(t); drive(d,t); by=gy+v1*c-d; act(m,t); k=sm(c-.42,c-.03,t); bodyl(m,hip=(0,0,.225),ch=(4+8*k-14*sm(c,c+.3,t),0,0),t=t); hang(m,t,.7)
+        d=dist(t); drive(d,t); BT.pose('R',(0,0,0),0,1); BT.pose('L',(0,0,0),0,1); by=gy+v1*c-d; act(m,t); k=sm(c-.42,c-.03,t); bodyl(m,hip=(0,0,.225),ch=(4+8*k-14*sm(c,c+.3,t),0,0),t=t); hang(m,t,.7)
         if t>=c-.015: bargrip(m,by,BAR)
         else:
             for sd,s in(('R',1),('L',-1)): hand(m,sd,lw(V((s*.42,.50,1.80)).lerp(V((s*.27,.40,BAR+.02)),k)),V((0,1,.2)).lerp(V((0,.55,1)),k),V((0,0,-1)).lerp(V((0,1,-.3)),k),(s*.9,-.4,-.8),curl=12+10*k)
@@ -240,35 +289,45 @@ def s14():
         else: strain(m,t,1)
         z=sm(c-.10,c+.18,t); cam(V((-2.7,1.55,2.22)).lerp(V((-1.55,1.85,2.42)),z),V((0,.42,2.10)).lerp(V((0,.30,2.10)),z),lerp(40,38,z),t=t,shake=1+7*im,roll=3*im)
     return p
-def dangle(m,by,bz,pitch,feet,t,arm=.52,w=.27,sh=None,mixsh=None):
-    """body hanging from a bar: hands locked on it, trunk at the given pitch, feet pulled to a point (or free)"""
-    g=m.g; g.hip=V((0,0,0)); g.c={}; g.set('Pelvis',eul(pitch*.55,0,0)); 
-    for n,k in(('Spine',.13),('Spine1',.16),('Spine2',.16)): g.set(n,eul(pitch*k,0,2*wob(t,3,.6)))
-    c=m.w((g.pos('L UpperArm')+g.pos('R UpperArm'))/2); th=R(pitch); dr=V((0,math.sin(-th*.95),-math.cos(th*.95))) if 0 else (m.w(g.pos('Spine1'))-m.w(g.pos('Neck'))).normalized(); T_=lw((0,by,bz))+dr*arm; T_=T_ if mixsh is None else lw(mixsh[0]).lerp(T_,mixsh[1]); g.hip=m.R@(T_-c); g.c={}
-    if feet is not None:
-        for sd,s in(('R',1),('L',-1)): m.leg(sd,lw(V(feet)+V((s*.085,0,0))),V((s*.15,.4,.8)),foot=eul(pitch*.9+35))
-    bargrip(m,by,bz,w)
+def hold_on(m,by,bz,lean,sh,t,w=.25,feet=None,bend=(0,0)):
+    """hands locked on the bar, shoulders at sh, whole body leaning back by `lean` degrees; feet pulled to a point or free"""
+    g=m.g; g.hip=V((0,0,0)); g.c={}; g.set('Pelvis',eul(-lean*.80,0,0))
+    for n,k in(('Spine',.06),('Spine1',.07),('Spine2',.07)): g.set(n,eul(-lean*k,0,2*wob(t,3,.6)))
+    c=m.w((g.pos('L UpperArm')+g.pos('R UpperArm'))/2); g.hip=m.R@(lw(sh)-c); g.c={}
+    th=R(lean); up=V((0,math.cos(th),math.sin(th)))
+    for i,(sd,s) in enumerate((('R',1),('L',-1))):
+        if feet is not None: m.leg(sd,lw(V(feet)+V((s*.075,0,0))),V((s*.12,math.cos(th*.6),math.sin(th*.6))),foot=eul(-lean*.5+30))
+        else: g.set(f'{sd} Thigh',eul(-bend[i][0],0,s*3)); g.set(f'{sd} Calf',eul(bend[i][1])); g.set(f'{sd} Foot',eul(26))
+    pm=up+V((0,-math.sin(th),math.cos(th)))*.25
+    for sd,s in(('R',1),('L',-1)): m.grip(sd,V((-s,0,0)),.048,lw((s*w,by,bz)),pm,elbow=V((s*1.0,-.15*math.cos(th),-.5+.45*math.sin(th))),label='bar')
+    if os.environ.get('GERR'): print('GRIP bar',round(t,2),[x[3] for x in m.log[-2:]],'lean',round(lean),'by',round(by,2))
 @shot
 def s15():
-    m=groomer(True); bow(m.ch); hide(FLOW); ch_glass(GSHUT); g,P_=gantry(W,BAR); MOV.append(P_); S_=slacks(); q=CUE['pants']; gy=.42
-    def drift(t):   # how far the bar has fallen behind the car
-        return fr(t,(0,0),(.8,.75),(q-1.0,2.12),(q-.05,2.42),(q+.18,3.4),(D+.2,3.4+3.4*(D+.02-q)))
-    H0=V((0,.12,1.66)); TL=.56
+    m=groomer(True); bow(m.ch); hide(FLOW); ch_glass(GSHUT); g,P_=gantry(W,BAR); MOV.append(P_); S_=slacks(); BT=Belt(m); q=CUE['pants']; g.location=(1.85,.42,0)
+    drift=lambda t: fr(t,(0,0),(.75,.10),(1.5,.46),(2.2,.95),(2.9,1.42),(q-.04,2.16)) if t<q-.04 else 2.16+1.2*(t-q+.04)+9.5*max(0,t-q)**1.35
+    H0=V((0,.12,1.70)); TL=.56
     def p(t):
-        d=drift(t); drive(d,t); g.location=(1.85,gy+.38,0); sw=.13*sm(0,.8,t); P_.rotation_euler=(sw,0,0); by=gy+.38-d+g['d']*math.sin(sw); bz=5-g['d']*math.cos(sw); act(m,t); h=t-q; pop=sm(-.05,.14,h); shk=(1-pop)*sm(.6,1.6,d)
-        B=V((0,by,bz)); far=sm(.35,1.3,.1-by); aim=B+V((0,-.20*(1-far),.02)); v=aim-H0; 
-        if aim.y>H0.y-.02: v.y=-.02
-        pitch=-math.degrees(math.atan2(-v.y,v.z)); L_=(B-H0).length; s_=max(TL,L_-.60); sh=H0+v.normalized()*s_; ex=s_-TL
-        G_=m.g; pit=pitch+58*sm(.14,.75,h)+1.0*shk*math.sin(t*71); fz=1.60-max(.02,.82-ex); free=V((0,by+1.45-.75*sm(.15,.7,h),bz-.45-.75*sm(.15,.7,h))); ft=V((0,.15+.008*shk*math.sin(t*80),fz)).lerp(free,pop)
-        dangle(m,by,bz,pit,ft,t,arm=.60,sh=sh if pop<.02 else None,mixsh=(sh,pop)); look(m,lw((-1.2,3.2,2.9)),extra=(10*far,0,0),k=.8); strain(m,t,1-pop) if pop<.5 else face(m,EyeWide=1,BrowInnerUp=1,JawOpen=.7,MouthFunnel=.3)
-        e=sm(.25,.85,ex); S_.location=(0,.155-.06*e*(1-pop),lerp(1.30,1.60,e)-.32*sm(.1,.9,h)); S_.rotation_euler=(R(58*e*(1-pop)),0,0); S_.scale=(.88,.9,.95)
-        z=sm(.4,1.6,d); y=sm(q-.12,q+.2,t); cam(V((-1.45,2.35,2.70)).lerp(V((-2.75,1.55,2.95)),z).lerp(V((-2.9,1.0,2.8)),y),V((0,.10,2.02)).lerp(V((0,-.62,1.86)),z).lerp(V((0,-1.45,1.80)),y),lerp(41,48,z),t=t,shake=1.2+2.5*shk+4*math.exp(-abs(h)*8))
-    SC.append(S_); return p
+        h=t-q; d=drift(t); drive(d,t); ten=sm(1.8,q-.1,t); sw=.075*ten if h<0 else .075*math.exp(-h*1.5)*math.cos(h*2.6); P_.rotation_euler=(sw,0,0); by=.42-d+g['d']*math.sin(sw); bz=5-g['d']*math.cos(sw); act(m,t); pop=sm(-.03,.10,h); shk=(1-pop)*sm(1.4,q-.4,t)
+        lean=float(np.interp(-by,[-.45,-.36,-.20,0,.25,.45,.65,1.1,2.0],[1,7,27,49,66,73,76,78,80]))+.8*shk*math.sin(t*71); th=R(lean); ax_=V((0,-math.sin(th),math.cos(th))); B=V((0,by,bz))
+        # slide out of the hole along the body line only as far as the arms force it
+        S0=H0+ax_*TL; v=B-S0; al=v.dot(ax_); pr=(v-ax_*al).length; rc=.605; ex=max(0,al-math.sqrt(max(0,rc*rc-pr*pr))) if al>0 else 0; sh=S0+ax_*ex
+        if h<=0:
+            leg=R(lean*.52); lg=V((0,math.sin(leg),-math.cos(leg))); hp=H0+ax_*ex; ft=hp+lg*(.80)+V((0,.006*shk*math.sin(t*80),0)); hold_on(m,by,bz,lean,sh,t,feet=ft); st['x']=ex
+        else:   # free: he trails out flat behind the bar, then swings down once the car has gone
+            dn=sm(.42,1.0,h); ln_=80-62*dn; th=R(ln_); ax_=V((0,-math.sin(th),math.cos(th))); sh2=B-ax_*.635-V((0,0,.05*(1-dn))); w_=math.sin(h*17)*math.exp(-h*1.2); hold_on(m,by,bz,ln_,sh.lerp(sh2,sm(0,.12,h)),t,bend=((6+16*w_,14+16*max(0,-w_)),(6-16*w_,14+16*max(0,w_))))
+        look(m,lw(B+V((0,.0,.12))) if h<0 else lw((-1.5,by+2.5,2.0)),extra=(0,0,0),k=.75); strain(m,t,.35+.65*sm(.8,2.4,t)) if pop<.5 else face(m,EyeWide=1,BrowInnerUp=1,JawOpen=.7,MouthFunnel=.3)
+        e=sm(.02,.45,ex) if h<=0 else 1; sn=sm(0,.22,h); S_.location=(0,.13,1.30-.30*sn); S_.rotation_euler=(0,0,0); BT.e.location=(0,.030*e*(1-sn),.035*e*(1-sn)-.32*sn); BT.e.rotation_euler=(R(9*e*(1-sn)),0,0)
+        for sd in 'RL': BT.pose(sd,(0,0,0),0,1)
+        for sd in 'RL':
+            for o in BT.seg[sd]: o.location=o.location+V((0,0,-.45*sn))
+        S_.scale=(.88,.88,.95)
+        z=sm(.7,2.2,t); f=sm(-.05,.45,h); im=math.exp(-abs(h)*8); cam(V((-1.75,2.15,2.62)).lerp(V((-3.05,by+1.75,2.60)),z).lerp(V((-3.6,by+1.75,2.10)),f),V((0,.10,2.05)).lerp(V((0,by+.50,1.88)),z).lerp(V((0,by+.55,1.70)),f),lerp(lerp(41,45,z),48,f),t=t,shake=1.1+2.0*shk+4*im)
+    st={'x':0}; SC.append(S_); return p
 @shot
 def s16():
-    global CUT; CUT=True; crowd(); cutaway(); ch_glass(GSHUT); S_=slacks(); F=next(x for x in CROWD if x.key_=='F1'); C=cup()
+    global CUT; CUT=True; crowd(); cutaway(); ch_glass(GSHUT); S_=slacks(); F=next(x for x in CROWD if x.key_=='F1')
     def p(t):
-        drive(SP*t+15,t); S_.location=(.0,.10,1.47); S_.rotation_euler=(R(9*math.sin(t*6.28)),0,R(6*math.sin(t*3.1))); C.location=(.60,.33,1.02)
+        drive(SP*t+15,t); S_.location=(.0,.10,1.47); S_.rotation_euler=(R(9*math.sin(t*6.28)),0,R(6*math.sin(t*3.1)))
         for f in CROWD: act(f,t); seat_dance(f,t,1.0); look(f,lw((0,.1,1.05)) if f.key_ in('F1','F2') and t>.8 else f.w(V((.6*math.sin(t*2+f.off),2,1.1))),extra=(6*math.sin(t*12.57),0,8*math.sin(t*6.28+f.off)))
         k=sm(0,D,t); cam((-3.75+.75*k,.12,1.34),(.1,.08,1.06),41,t=t,shake=1)
     return p
@@ -278,7 +337,7 @@ def s17():
     for x in[m.ch.mesh,m.twin.ch.mesh]+[o for o in O if o.name.startswith(('G_hair','bow'))]+list(O['bow'].children): x.hide_render=False
     bz=2.95; g,P_=gantry(W,bz); g.location=(1.85,0,0); MOV.append(P_); lb=bridge('low',W); lb.location=(0,-9.5 if 0 else 16,0)
     def p(t):
-        W.location=(0,0,0); L.location=(LX,0,0); L.rotation_euler=(0,0,0); a=.17*math.cos(t*2.0+.3)*math.exp(-t*.25); P_.rotation_euler=(a,0,0); by=g['d']*math.sin(a); bz_=5-g['d']*math.cos(a); act(m,t); dangle(m,by,bz_,-6+20*a,None,t,arm=.60); 
+        W.location=(0,0,0); L.location=(LX,0,0); L.rotation_euler=(0,0,0); a=.15*math.cos(t*2.1+.2)*math.exp(-t*.25); P_.rotation_euler=(a,0,0); by=g['d']*math.sin(a); bz_=5-g['d']*math.cos(a); act(m,t); ln_=4-60*a*math.sin(1)*.35; th_=R(ln_); hold_on(m,by,bz_,ln_,V((0,by,bz_))-V((0,-math.sin(th_),math.cos(th_)))*.65,t,w=.205,bend=((0,0),(0,0))); 
         for i,sd in enumerate('RL'): s=1 if sd=='R' else -1; m.g.set(f'{sd} Thigh',eul(-(16+16*math.sin(t*5+i*3.1)),0,s*3)); m.g.set(f'{sd} Calf',eul(30+16*math.sin(t*5+i*3.1-1))); m.g.set(f'{sd} Foot',eul(24))
         k=sm(.55,.95,t); look(m,lw(V((.4,-6,2.2)) if 0 else V((.5,5,1.0)).lerp(V((-.35,3.4,1.95)),k))); face(m,EyeBlink=blinkv(t,.62,1.35),BrowInnerUp=.7,MouthPress=.7*k,JawOpen=.25*(1-k),EyeSquint=.2*k,MouthFrown=.35*k)
         cam((-.42,3.55-.25*t/D,1.72),(0,0,1.92),41,t=t,shake=.7)

@@ -11,7 +11,7 @@ class Actor:
     def __init__(s,ch,parent,loc,rz=0):
         s.ch=ch; ch.arm.parent=parent; ch.arm.location=loc; ch.arm.rotation_mode='XYZ'; ch.arm.rotation_euler=(0,0,rz); s.g=Rig(ch); s.prev={}; s.log=[]; s.sp={}
     def begin(s,f):
-        g=s.g; g.q={n:Q() for n in g.order}; g.hip=V((0,0,0)); g.c={}; s.f=f; s.M=s.ch.arm.matrix_world.copy(); s.I=s.M.inverted(); s.R=s.I.to_3x3()
+        g=s.g; g.q={n:Q() for n in g.order}; g.hip=V((0,0,0)); g.c={}; s.f=f; s.held={}; s.M=s.ch.arm.matrix_world.copy(); s.I=s.M.inverted(); s.R=s.I.to_3x3()
     def a(s,p): return s.I@V(p)
     def d(s,v): return (s.R@V(v)).normalized()
     def w(s,p): return s.M@p
@@ -29,6 +29,9 @@ class Actor:
         return max(-lim[1],min(lim[1],math.degrees(-math.atan2(v.z,math.hypot(v.x,v.y))))),max(-lim[0],min(lim[0],math.degrees(math.atan2(-v.x,v.y)))),0
     def head(s,h,extra=(0,0,0),noise_=.6,seed=1):
         g=s.g; h=[h[i]+extra[i]+noise_*noise(s.f,seed+i*3,.05) for i in range(3)]; g.set('Neck',eul(p=h[0]*.35,y=h[1]*.28,r=h[2]*.35)); g.set('Head',eul(p=h[0]*.65,y=h[1]*.72,r=h[2]*.65))
+    def relock(s):
+        """the shoulders hang off the neck bone: after a head turn put the hands back exactly where they were"""
+        for sd,(W,D,el) in s.held.items(): s.g.arm(sd,W,D,elbow=s.d(el) if el is not None else None,prev=s.prev.get(sd))
     def eyes(s,tgt_w=None,ang=(0,0),k=1):
         g=s.g; y,p=ang
         if tgt_w is not None:
@@ -38,7 +41,7 @@ class Actor:
     def grip(s,sd,axis,r,c,palm,elbow=None,relax=0,k=1,slide=0,label=None):
         g=s.g; palm=s.best(sd,V(axis),r,V(c),V(palm),elbow,label or 'grip'); W,D,fq=g.grip(sd,s.d(axis),r,s.a(c),roll=s.d(palm),slide=slide,relax=0); s.prev[sd]=g.arm(sd,W,D,elbow=s.d(elbow) if elbow is not None else None,prev=s.prev.get(sd)); 
         if relax: fq={n:Q().slerp(q,1-relax) for n,q in fq.items()}
-        g.applyfingers(fq); s.log.append((s.f,sd,label or 'grip',round(g.last['err']*1000,1),round(g.last['tw']),round(g.last['sw']))); return W
+        s.held[sd]=(W,D,elbow); g.applyfingers(fq); s.log.append((s.f,sd,label or 'grip',round(g.last['err']*1000,1),round(g.last['tw']),round(g.last['sw']))); return W
     def pose_hand(s,sd,wrist,dirn,palm,elbow=None,curl=(12,12,14,16),mid=None,tip=None,thumb=(0,0,0),blend=None):
         """free hand. blend=(gripW,gripD,gripF,k) mixes from a previous grip"""
         g=s.g; h=g.H[sd]; D=(frame(s.d(dirn),s.d(palm))@frame(h['d'],h['p']).transposed()).to_quaternion(); W=s.a(wrist); fx=h['d'].cross(h['p']).normalized(); mid=mid or curl; tip=tip or [c*.7 for c in mid]; fq={}
@@ -50,7 +53,7 @@ class Actor:
         g=s.g; e=s.d(elbow) if elbow is not None else None; n=g.arm(sd,W,D,elbow=e,prev=s.prev.get(sd))
         if free and g.last['sw']>42:
             f=g.D(f'{sd} Forearm')[0]; D=f.slerp(D if f.dot(D)>0 else -D,42/g.last['sw']); n=g.arm(sd,W,D,elbow=e,prev=s.prev.get(sd))
-        s.prev[sd]=n; g.applyfingers(fq)
+        s.prev[sd]=n; s.held[sd]=(W,D,elbow); g.applyfingers(fq)
     def mix(s,sd,g0,g1,k,elbow=None):
         """interpolate two hand states (W,D,fq) in armature space"""
         W=g0[0].lerp(g1[0],k); q1=g1[1].copy(); q1=-q1 if g0[1].dot(q1)<0 else q1; D=g0[1].slerp(q1,k); ks=set(g0[2])|set(g1[2]); fq={n:g0[2].get(n,Q()).slerp(g1[2].get(n,Q()),k) for n in ks}; s.arm_fq(sd,W,D,fq,elbow)
@@ -58,7 +61,7 @@ class Actor:
         """roll the hand round the object to the most comfortable human wrist angle, drifting smoothly over time"""
         ax=axis.normalized(); st=s.roll.setdefault((sd,tag),None) if hasattr(s,'roll') else None
         if not hasattr(s,'roll'): s.roll={}; st=None
-        first=st is None or s.f-st[0]>2; cand=range(-100,101,10) if first else [st[1]+d for d in((-7,-3.5,0,3.5,7) if tag!='noz' else (-22,-14,-7,0,7,14,22))]; b=None; keep=dict(s.g.q)
+        first=st is None or s.f-st[0]>2; cand=range(-100,101,10) if first and tag!='c' else (0,) if tag=='c' else [st[1]+d for d in((-7,-3.5,0,3.5,7) if tag!='noz' else (-22,-14,-7,0,7,14,22))]; b=None; keep=dict(s.g.q)
         for th in cand:
             p=Q(ax,R(th))@palm; W,D,_=s.g.grip(sd,s.d(ax),r,s.a(c),roll=s.d(p)); s.g.arm(sd,W,D,elbow=s.d(elbow) if elbow is not None else None,prev=s.prev.get(sd)); L=s.g.last; k=L['cost']+(L['err']*60)**2+.25*(th/60)**2
             if b is None or k<b[0]: b=(k,th,p)

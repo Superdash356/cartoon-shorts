@@ -75,7 +75,7 @@ def hang(m,t,amp=1.0,hz=1.6):
     for i,sd in enumerate('RL'): a=math.sin(t*hz*6.283+i*3.14+.4*math.sin(t*3)); b=math.sin(t*hz*6.283+i*3.14-1.1); g.set(f'{sd} Thigh',eul(-(12+30*a*amp),0,(4 if sd=='R' else -4))); g.set(f'{sd} Calf',eul(18+32*amp*(.5+.5*b))); g.set(f'{sd} Foot',eul(22))
 def hand(m,sd,wrist,dirn,palm,elbow=None,curl=12,spread=0,thumb=(20,-10,8)):
     c=(curl,)*4 if not isinstance(curl,tuple) else curl; m.pose_hand(sd,V(wrist),V(dirn),V(palm),elbow=V(elbow) if elbow else None,curl=c,thumb=thumb)
-def look(m,p,k=1.0,extra=(0,0,0),nz=.6,seed=1,lim=(72,48)): h=m.headang(V(p),lim); m.head(tuple(x*k for x in h),extra=extra,noise_=0); m.eyes(V(p))
+def look(m,p,k=1.0,extra=(0,0,0),nz=.6,seed=1,lim=(72,48)): h=m.headang(V(p),lim); m.head(tuple(x*k for x in h),extra=extra,noise_=0); m.relock(); m.eyes(V(p))
 def face(m,**k):
     F=dict(EyeBlink=0,EyeWide=0,EyeSquint=0,BrowInnerUp=0,BrowDown=0,BrowOuterUp=0,JawOpen=0,MouthSmile=0,MouthFrown=0,MouthStretch=0,MouthPress=0,CheekSquint=0,MouthFunnel=0,MouthPucker=0,NoseSneer=0,MouthLowerDown=0,MouthUpperUp=0); F.update(k); GN=dict(JawOpen=1.35,MouthStretch=1.35,BrowInnerUp=1.7,BrowDown=1.6,EyeWide=1.5,NoseSneer=1.4,MouthSmile=1.25,MouthFrown=1.5,BrowOuterUp=1.4,CheekSquint=1.3)
     if not hasattr(m,'sl'):
@@ -152,7 +152,17 @@ def main():
                     e.to_mesh_clear()
             print('FRAME',SHOT,f,'highest',sorted(bad)[-1],flush=True); continue
         if not go or done: continue
-        sc.frame_set(1); r.filepath=p[:-4]+'.part.jpg'; bpy.ops.render.render(write_still=True); os.replace(r.filepath,p); print('FRAME',SHOT,f,round(time.time()-t0,1),flush=True)
+        sc.frame_set(1)
+        if os.environ.get('DBG'):
+            m=ACT[0]; pb=m.ch.arm.pose.bones; dg=bpy.context.evaluated_depsgraph_get(); ae=m.ch.arm.evaluated_get(dg)
+            for n in('Pelvis','Spine2','L UpperArm','L Forearm','L Hand'): print('GRIP dbg',f,n,'scene',[round(x,3) for x in ae.matrix_world@ae.pose.bones[n].head],'solve(f+.5)',[round(x,3) for x in m.w(m.g.pos(n))])
+            b=max([x for x in O['SWING'].children if x.name.startswith('bar')],key=lambda x:x.dimensions.x); e=b.evaluated_get(dg); c=sum((e.matrix_world@V(k) for k in b.bound_box),V((0,0,0)))/8; print('GRIP bar scene',[round(x,3) for x in c],'P',[round(x,3) for x in O['SWING'].evaluated_get(dg).matrix_world.translation],'d',e.parent.name)
+            from rig import clip_report
+            h_=m.g.H['L']; C0=m.g.palmcentre('L',.048,.0012); Dh=m.g.D('L Hand')[0]; print('GRIP wantcentre',[round(x,3) for x in m.w(m.g.pos('L Hand')+Dh@(C0-h_['w']))],'offs',[round(x,3) for x in (C0-h_['w'])],'d',[round(x,2) for x in h_['d']],'p',[round(x,2) for x in h_['p']],'a',[round(x,2) for x in h_['a']],'axis',[round(x,2) for x in m.M.to_3x3()@(Dh@h_['a'])])
+            for sd in 'LR': print('GRIP contact(deepest mm, gaps mm)',sd,clip_report(m.ch,sd,c,V((1,0,0)),.048,dg))
+            for n in('L Finger2','L Finger22','L Finger02'): print('GRIP',n,[round(x,3) for x in ae.matrix_world@ae.pose.bones[n].head])
+            continue
+        r.filepath=p[:-4]+'.part.jpg'; bpy.ops.render.render(write_still=True); os.replace(r.filepath,p); print('FRAME',SHOT,f,round(time.time()-t0,1),flush=True)
 ACT=[]; SC=[]
 def act(m,t):
     """start posing one person for this instant"""

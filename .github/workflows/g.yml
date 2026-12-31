@@ -1,0 +1,24 @@
+name: Moogatti Gemini voice
+on: { push: { branches: [moogatti-gemini], paths: ["voice/**"] } }
+permissions: { contents: write }
+jobs:
+  v:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Receive the encrypted reference
+        env: { URL: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" }
+        run: |
+          openssl genrsa -out /tmp/k.pem 3072 2>/dev/null; mkdir /tmp/pk; openssl rsa -in /tmp/k.pem -pubout -out /tmp/pk/pub.pem 2>/dev/null
+          cd /tmp/pk; echo ${{ github.run_id }} > id; git init -q -b moogatti-gemini-key; git config user.name github-actions; git config user.email actions@github.com; git add .; git commit -qm key; git push -qf $URL moogatti-gemini-key
+          for i in $(seq 60); do sleep 5; rm -rf /tmp/in; git clone -q --depth 1 -b moogatti-gemini-in $URL /tmp/in 2>/dev/null && [ "$(cat /tmp/in/id)" = "${{ github.run_id }}" ] && break; done
+          openssl pkeyutl -decrypt -inkey /tmp/k.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/in/key.enc -out /tmp/sym
+          openssl enc -d -aes-256-cbc -pbkdf2 -pass file:/tmp/sym -in /tmp/in/ref.enc -out /tmp/ref.mp3
+      - name: Voice
+        env: { GEMINI_KEY: "${{ secrets.GEMINI_KEY }}" }
+        run: python3 voice/run.py /tmp/ref.mp3 /tmp/out
+      - if: always()
+        env: { URL: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" }
+        run: |
+          mkdir -p /tmp/out; cd /tmp/out; echo ${{ github.run_id }} > id; git init -q -b moogatti-gemini-out; git config user.name github-actions; git config user.email actions@github.com; git add .; git commit -qm takes; git push -qf $URL moogatti-gemini-out

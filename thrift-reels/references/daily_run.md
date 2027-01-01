@@ -13,6 +13,8 @@ Story, told by one caption per shot that reads as one continuous sentence chain:
 - Captions: white Inter, black outline, always 64 px, always the same central spot, max 2 lines. Emoji at the end of the line only.
 - View full-size stills (not only a contact sheet) of the hook, both scans and the end card before uploading.
 - The app name appears nowhere in the video or caption, and there is no App Store banner. The owner names the app in replies, saying it is our app.
+- Burned-in captions in the source: remove them per shot first (fixed mask from pixels that stay white through the shot, then cv2.inpaint), never cover with a box.
+- Look up sold or listed prices for the item before choosing values. If there is no real jump, tell that honestly ("All that work to break even").
 - Values must be realistic for real sales; never inflate. Captions must match what the shot shows.
 - Several items in one clip: scan them from cheapest to most valuable.
 - No music in the file, only our own sound effects. Post with schedulingType `notification` so Buffer reminds the owner, who adds a song and posts. Up to 2 a day, 12:10 and 19:10 New York time.

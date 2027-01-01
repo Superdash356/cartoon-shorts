@@ -3,7 +3,7 @@
 render(out, clip, shots, question): shots are dicts
  {a,d,src,text}                 clip from second a, d seconds long, using src seconds of footage
  {meme,d,text}                  meme over its own blurred background
- {scan:True,a,d,lines:[(text,t0,t1)],value,name,box:[x,y,x2,y2],reveal,hidden:True|False}
+ {scan:True,a,d,lines:[(text,t0,t1)],value,name,box:[x,y,x2,y2],reveal,hidden:True|False,card_y:1330}
 The end card is added automatically on the last scan frame."""
 import sys,os,subprocess,html,tempfile,numpy as np,cv2
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import make_sfx as F
@@ -29,7 +29,7 @@ def over(f,o,al=1.):
     a,b=ys[0],ys[-1]+1; m=cv2.multiply(o[a:b,:,3],al) if al<1 else o[a:b,:,3]; m=cv2.merge([m]*3); s=f[a:b]
     f[a:b]=cv2.add(cv2.multiply(o[a:b,:,:3],m,scale=1/255),cv2.multiply(s,255-m,scale=1/255))
 def cap(t): return png(f'<div class=cap>{html.escape(t)}</div>')
-def card(v,n): return png(f'<div class=card><small>Estimated resale value</small><b>{v}</b><small>{html.escape(n)}</small></div>')
+def card(v,n,y=1330): return png(f'<div class=card style="top:{y}px"><small>Estimated resale value</small><b>{v}</b><small>{html.escape(n)}</small></div>')
 def grab(p,a,src,n):
     r=subprocess.run(['ffmpeg','-v','error','-ss',str(a),'-t',str(src+.15),'-i',p,'-vf',f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},fps=30','-f','rawvideo','-pix_fmt','bgr24','-'],capture_output=True).stdout
     q=np.frombuffer(r,np.uint8).reshape(-1,H,W,3); k=max(1,min(len(q),round(src*FPS))); return [q[min(k-1,int(i*k/n))] for i in range(n)]
@@ -59,7 +59,7 @@ def render(out,clip,shots,question,seed=1,end=4.2):
         n=round((t0+s['d'])*FPS)-round(t0*FPS)
         for q in s.get('snd',[]): snd(q[0],t0+q[1],q[2])
         if s.get('scan'):
-            base=grab(clip,s['a'],.05,1)[0]; x0,y0,x1,y1=s['box']; rv=s['reveal']; hide=s.get('hidden'); L=[(cap(a),b,c) for a,b,c in s['lines']]; c1,c2=card('$ ? ? ?',s['name']),card(s['value'],s['name'])
+            base=grab(clip,s['a'],.05,1)[0]; x0,y0,x1,y1=s['box']; rv=s['reveal']; hide=s.get('hidden'); L=[(cap(a),b,c) for a,b,c in s['lines']]; c1,c2=card('$ ? ? ?',s['name'],s.get('card_y',1330)),card(s['value'],s['name'],s.get('card_y',1330))
             snd('shutter',t0+.12,-7); snd('scan',t0+.35,-14)
             if hide: [snd('wood',t0+rv-j,-9) for j in (1.8,1.2,.6)]; snd('register',t0+rv-.08,-2)
             else: snd('wood',t0+rv,-4)
